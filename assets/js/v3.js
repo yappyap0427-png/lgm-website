@@ -327,7 +327,7 @@
             ${t || venue ? `<p class="mo-when">${t ? E(ymd(t) + wk(t)) + (hm(t) ? ' · ' + E(hm(t)) : '') : ''}<br>${E(venue || '')}<small>USM ENGINEERING CAMPUS · NIBONG TEBAL</small></p>` : ''}
             <div class="btns"><a class="btn k" href="partners.html">${E(L('成为赞助伙伴', 'BECOME A PATRON'))} →</a><a class="btn" href="music.html">${E(L('听我们的歌', 'HEAR OUR MUSIC'))}</a></div>
           </div>
-          <figure class="mo-photo"><span class="tape"></span><span class="tape b"></span>${LGM.imgTag(s.hero_photo || 'photos/hero-group.jpg', L('小草颂团照', 'LGM group photo'), '', true)}<figcaption>${E(L(`第 ${cur} 届 · 小草们`, `LGM · the ${cur}th crew`))}</figcaption></figure>
+          <div class="mo-hero-gig">${moGig()}</div>
         </div>
         <div class="mo-cao"><span class="mo-motto" aria-hidden="true">力量虽小 · 也朝音乐梦生长</span><span class="cao" aria-label="小草颂">小草颂</span><span class="mo-seal" aria-hidden="true">小草<br>颂印</span></div>
         <span class="mo-ink"></span>
@@ -468,7 +468,7 @@
     const raw = String(s.donation_progress || '').replace('%', '').trim();
     return `<div class="wrap">
       ${MO() ? moHero(feat) : campusHero()}
-      ${gigTicket()}
+      ${MO() ? '' : gigTicket()}
       ${raw !== '' && num(raw) < 100 ? `<div class="sec"><a class="slip" href="partners.html#donate" style="display:block;text-decoration:none">
         <div class="slip-top"><span>${E(L('乐捐进度', 'DONATION DISPATCH // FUNDRAISING'))}</span><span>${E(L('进行中', 'STATUS: OPEN'))}</span></div>
         <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:14px 18px"><span style="font-size:42px;line-height:1">∞</span>
