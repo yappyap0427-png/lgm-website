@@ -497,15 +497,15 @@
 
   LGM.donorViews = function (box, people, pct) {
     const total = pct >= 1 ? people.length : Math.max(people.length, Math.round(people.length / Math.max(pct, 0.05)));
-    const views = [['seats', '座位', 'Seats'], ['score', '乐谱', 'Score'], ['grass', '小草', 'Grass'], ['seals', '印章', 'Seals'], ['piggy', '∞', '∞']];
-    let cur; try { cur = localStorage.getItem(KEY); } catch (e) { /* */ }
-    if (!views.some((v) => v[0] === cur)) cur = 'seats';
-    box.innerHTML = `<div class="dv-tabs" role="tablist">${views.map(([k, z, e]) => `<button type="button" role="tab" data-v="${k}" aria-selected="${k === cur}">${zh() ? z : e}</button>`).join('')}</div>
+    // 定案：只用座位图（其他看法的代码留着备用，要换回来把它们加进 views 就好）
+    const views = [['seats', '座位', 'Seats']];
+    let cur = 'seats'; void KEY;
+    box.innerHTML = `${views.length < 2 ? '' : `<div class="dv-tabs" role="tablist">${views.map(([k, z, e]) => `<button type="button" role="tab" data-v="${k}" aria-selected="${k === cur}">${zh() ? z : e}</button>`).join('')}</div>`}
       <div class="dv-legend"><span><i class="on"></i>${zh() ? `已认捐 ${people.length}` : `${people.length} donors`}</span><span><i></i>${zh() ? `还空着 ${total - people.length}` : `${total - people.length} to go`}</span></div>
       <div class="dv-view"></div><div class="dv-tip" aria-live="polite">${zh() ? '滑过或轻触，看是谁' : 'Hover or tap to see who'}</div>`;
     const view = box.querySelector('.dv-view'), tip = box.querySelector('.dv-tip');
     function show(k) {
-      cur = k; try { localStorage.setItem(KEY, k); } catch (e) { /* */ }
+      cur = k;
       box.querySelectorAll('.dv-tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.v === k)));
       box.querySelector('.dv-legend').style.display = k === 'piggy' ? 'none' : '';
       view.className = 'dv-view dvv-' + k; view.classList.remove('in');
@@ -514,7 +514,7 @@
       ({ seats, score, grass, seals })[k](view, people, total);
       requestAnimationFrame(() => requestAnimationFrame(() => view.classList.add('in')));
     }
-    box.querySelector('.dv-tabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b && b.dataset.v !== cur) show(b.dataset.v); });
+    box.querySelector('.dv-tabs')?.addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b && b.dataset.v !== cur) show(b.dataset.v); });
     const hint = (e) => { const t = e.target.closest('[data-n]'); if (t) tip.textContent = t.dataset.n; };
     view.addEventListener('mouseover', hint); view.addEventListener('focusin', hint); view.addEventListener('click', hint);
     const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); show(cur); } }, { threshold: 0.15 });
