@@ -278,3 +278,9 @@ h1,h2,h3{overflow-wrap:anywhere}
 .pass .foot,.idea-foot,.idea-top .mono,.stage-pass .cap,.stage-pass .sp,.roster td.mono,.feat-top{display:none!important}
 .mo-stats b{font-size:clamp(26px,3vw,40px)}
 .crew-note blockquote{font-family:var(--brush);font-weight:400;font-size:24px}
+/* 印章不要突出到裁切边界外 */
+.mo-cao{padding-right:8px}
+.mo-hero .mo-seal{right:4px}
+@media (max-width:640px){.mo-hero .mo-seal{right:2px}.mo-cao{padding-right:4px}}
+.mo-hero .mo-seal{right:18px}
+@media (max-width:640px){.mo-hero .mo-seal{right:12px}}
