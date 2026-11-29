@@ -244,6 +244,35 @@
       <div class="btns">${s.join_form_url ? `<a class="btn k" href="${E(s.join_form_url)}" target="_blank" rel="noopener">${E(L('填写招新表', 'RECRUIT FORM'))} →</a>` : ''}
         ${s.instagram ? `<a class="btn" href="${E(s.instagram)}" target="_blank" rel="noopener">${E(L('私讯 IG', 'DM ON IG'))} →</a>` : ''}</div></div>`;
 
+  /* ---------- 墨韵首页大幅 + 曲目单 ---------- */
+  function moHero(feat) {
+    const title = LGM.setting(d, 'concert_title');
+    const en = s.concert_title_en || '';
+    const t = parseDT(s.concert_datetime);
+    const venue = LGM.setting(d, 'venue');
+    const zhNum = (n) => { n = +n; const c = '零一二三四五六七八九'; if (!n || n > 99) return String(n); const a = Math.floor(n / 10), b = n % 10; return (a ? (a > 1 ? c[a] : '') + '十' : '') + (b ? c[b] : ''); };
+    const parts = title ? title.split('·') : [];
+    const tt = title ? parts.map((x, i) => `<span class="b">${i ? '·' : '《'}${E(x)}${i === parts.length - 1 ? '》' : ''}</span>`).join('') : E(L('小草颂', 'LitleGras'));
+    const list = [...feat, ...songs.filter((r) => !feat.includes(r))].slice(0, 3);
+    return `<section class="mo-hero">
+        <div class="mo-txt">
+          <div class="mo-kick">${E(L(`第${zhNum(cur)}届 · 音乐创作演绎会`, `${cur}TH ANNUAL ORIGINAL MUSIC CONCERT`))}</div>
+          <h1 class="mo-title">${tt}</h1>
+          ${en ? `<div class="mo-en">${E(String(en).toUpperCase())}</div>` : ''}
+          ${t || venue ? `<p class="mo-when">${t ? E(ymd(t) + wk(t)) + (hm(t) ? ' · ' + E(hm(t)) : '') : ''}<br>${E(venue || '')}<small>USM ENGINEERING CAMPUS · NIBONG TEBAL</small></p>` : ''}
+          <div class="btns"><a class="btn k" href="partners.html">${E(L('成为赞助伙伴', 'BECOME A PATRON'))} →</a><a class="btn" href="music.html">${E(L('听我们的歌', 'HEAR OUR MUSIC'))}</a></div>
+        </div>
+        <figure class="mo-photo"><span class="tape"></span><span class="tape b"></span>${LGM.imgTag(s.hero_photo || 'photos/hero-group.jpg', L('小草颂团照', 'LGM group photo'), '', true)}<figcaption>${E(L(`第 ${cur} 届 · 小草们`, `LGM · the ${cur}th crew`))}</figcaption></figure>
+        <div class="mo-cao"><span class="mo-motto" aria-hidden="true">力量虽小 · 也朝音乐梦生长</span><span class="cao" aria-label="小草颂">小草颂</span><span class="mo-seal" aria-hidden="true">小草<br>颂印</span></div>
+        <span class="mo-pick" aria-hidden="true"><span>LGM</span></span>
+        <span class="mo-ink"></span>
+      </section>
+      ${list.length ? `<div class="mo-set">
+        <div class="setlist"><div class="k">SET LIST · ${E(L('曲目单', 'ORIGINALS'))}</div><ol>${list.map((r, i) => `<li><b>${pad(i + 1)}</b><a href="music.html">${E(r['歌名'])}</a></li>`).join('')}</ol><div class="sig">— ${E(L('小草颂原创', 'all written by LGM'))}</div></div>
+        <p class="mo-quote">${E(L('力量虽小，也朝音乐梦生长。', 'Small as grass, still growing towards the music.'))}<small>${E((LGM.setting(d, 'about') || '').slice(0, 120))}…</small></p>
+      </div>` : ''}`;
+  }
+
   /* ================= 各页 ================= */
   const P = {};
 
@@ -252,9 +281,7 @@
     const feat = songs.filter((r) => LGM.on(r['精选']));
     const raw = String(s.donation_progress || '').replace('%', '').trim();
     return `<div class="wrap">
-      ${head({ issue: `ISSUE #${cur} · LGM INDIE ZINE // ${L('原创音乐社团', 'ORIGINAL MUSIC CLUB')}`, tag: L('理大工程分院原创音乐社 · SINCE 2000', 'USM ENGINEERING ORIGINAL MUSIC CLUB · SINCE 2000'),
-        title: 'LITTLEGRAS<br><span class="hl" style="white-space:nowrap">MUSIC CLUB.</span>', zh: '小草颂 · 力量虽小，也朝音乐梦生长。',
-        intro: E(LGM.setting(d, 'about') || '').slice(0, 200) + '…', side: `<div class="btns"><a class="btn r" href="partners.html">${E(L('成为赞助伙伴', 'BECOME A PATRON'))} →</a><a class="btn" href="music.html">${E(L('听我们的歌', 'HEAR OUR MUSIC'))}</a></div>` })}
+      ${moHero(feat)}
       ${gigTicket()}
       ${raw !== '' && num(raw) < 100 ? `<div class="sec"><a class="slip" href="partners.html#donate" style="display:block;text-decoration:none">
         <div class="slip-top"><span>DONATION DISPATCH // ${E(L('乐捐进度', 'FUNDRAISING'))}</span><span>STATUS: OPEN</span></div>
