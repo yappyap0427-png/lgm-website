@@ -336,3 +336,4 @@ h3,.stub h3,.pass h3,.tier-b h3{font-family:var(--display);font-weight:700;lette
 .crew-photo{overflow:hidden;border-radius:22px;box-shadow:6px 6px 0 var(--ink)}
 .crew-photo img{max-width:100%}
 .crew-photo .cap{border-width:2.5px 0 0;border-radius:0}
+.stage-band{--dv-on-c:#C6FF3D;--dv-off-c:rgba(255,255,255,.3);--dv-txt-c:#ffffff;--dv-tab-on-txt:#111;--dv-grass:#C6FF3D}.stage-band .dv-seal.on{color:#111}.stage-band .dv-seal.on{box-shadow:none;border-radius:12px}

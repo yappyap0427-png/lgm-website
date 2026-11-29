@@ -206,10 +206,10 @@
       ${cta ? `<div class="donor-cta">
         ${waNum ? `<a class="btn yellow" style="--r:-2deg" href="https://wa.me/${waNum}?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener">${LGM.t('p.donateBtn')}</a>` : ''}
         ${s.donation_qr ? `<div class="qr">${LGM.imgTag(s.donation_qr, 'QR', '')}</div>` : ''}</div>` : ''}
-      ${people.length ? `<div class="na pg" role="img" aria-label="${LGM.esc(LGM.t('ab.donors'))}"></div>
+      ${people.length ? `<div class="na dv" role="group" aria-label="${LGM.esc(LGM.t('ab.donors'))}"></div>
         <details class="stage-list"><summary>${LGM.t('ab.allDonors')} (${people.length})</summary><p>${people.map((p) => LGM.esc(p.name)).join('、')}</p></details>` : ''}
     </div>`;
-    if (people.length) LGM.piggy(el.querySelector('.na'), people, pct);
+    if (people.length) LGM.donorViews(el.querySelector('.na'), people, pct);
   };
 
   /* 首页小横幅：筹款中才出现 */
@@ -405,5 +405,120 @@
     const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); requestAnimationFrame(() => box.classList.add('in')); } }, { threshold: 0.2 });
     io.observe(box);
     let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (Math.abs(box.clientWidth - lastW) > 30) { build(false); box.classList.add('in'); } }, 250); });
+  };
+})();
+
+/* 乐捐的四种看法 + 原本的 ∞：座位 · 乐谱 · 小草 · 印章 · 存钱罐
+   LGM.donorViews(box, people, pct) —— 上面一排切换钮，记住访客上次选的 */
+(function () {
+  const esc = (x) => LGM.esc(x);
+  const zh = () => LGM.lang !== 'en';
+  const KEY = 'lgm-donor-view';
+  const hash = (s) => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+
+  // 1 座位图：舞台在上，一排一排弧形座位；坐满几成＝筹到几成
+  function seats(stage, people, total) {
+    const W = Math.max(300, stage.clientWidth), mobile = W < 640;
+    const rows = []; let left = total, n = mobile ? 8 : 14;
+    while (left > 0) { const k = Math.min(left, n); rows.push(k); left -= k; n += mobile ? 2 : 3; }
+    const sz = mobile ? 15 : 18, gap = mobile ? 4 : 6, rowH = sz + (mobile ? 9 : 12);
+    const maxRow = Math.max(...rows), H = 70 + rows.length * rowH + 10;
+    let i = 0, html = '';
+    rows.forEach((k, r) => {
+      const rowW = k * (sz + gap), x0 = (W - rowW) / 2, curve = mobile ? 10 : 18;
+      for (let c = 0; c < k; c++) {
+        const t = k > 1 ? c / (k - 1) * 2 - 1 : 0, x = x0 + c * (sz + gap), y = 64 + r * rowH - (1 - t * t) * curve * (r / rows.length) + curve * 0;
+        const p = people[i];
+        html += `<button type="button" class="dv-seat${p ? ' on' : ''}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${sz}px;height:${sz}px;--d:${p ? i * 28 : 0}ms" ${p ? `data-n="${esc(p.name)}" aria-label="${esc(p.name)}"` : 'tabindex="-1" aria-hidden="true"'}></button>`;
+        i++;
+      }
+    });
+    stage.style.height = H + 'px';
+    stage.innerHTML = `<div class="dv-stage">${zh() ? '舞 台' : 'STAGE'}</div>${html}`;
+    void maxRow;
+  }
+
+  // 2 乐谱（简谱）：每个名字一颗音符，空的是休止符 0；可以按播放
+  function score(stage, people, total) {
+    const notes = [];
+    for (let i = 0; i < total; i++) { const p = people[i]; notes.push(p ? { n: (hash(p.name) % 7) + 1, oct: hash(p.name + 'o') % 5 === 0 ? 1 : 0, name: p.name } : null); }
+    const filled = notes.filter(Boolean), bars = [];
+    for (let i = 0; i < filled.length; i += 4) bars.push(filled.slice(i, i + 4).concat(Array(Math.max(0, 4 - filled.slice(i, i + 4).length)).fill(null)));
+    const restBars = Math.max(0, Math.ceil((total - people.length) / 4) - (bars.length && bars[bars.length - 1].includes(null) ? 1 : 0));
+    stage.style.height = '';
+    stage.innerHTML = `<div class="dv-score-head"><button type="button" class="dv-play">▶ ${zh() ? '弹出这首乐捐曲' : 'Play the donors’ tune'}</button><span>1=C 4/4 · ♩=132</span></div>
+      <div class="dv-score">${bars.map((b) => `<div class="dv-bar">${b.map((x, j) => x ? `<span class="dv-note on" data-n="${esc(x.name)}" data-p="${x.n + x.oct * 7}" style="--d:${0}ms"><b>${x.n}${x.oct ? '<i>·</i>' : ''}</b><small>${esc(x.name)}</small></span>` : `<span class="dv-note"><b>0</b><small>&nbsp;</small></span>`).join('')}</div>`).join('')}${restBars ? `<div class="dv-bar dv-rest"><span class="dv-note"><b>${'0 '.repeat(4).trim()}</b><small>${zh() ? `还差 ${restBars} 小节` : `${restBars} bars to go`}</small></span></div>` : ''}<span class="dv-end">‖</span></div>`;
+    const btn = stage.querySelector('.dv-play');
+    let playing = null;
+    btn.addEventListener('click', () => {
+      if (playing) { playing.stop(); return; }
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      const ac = new AC(), els = [...stage.querySelectorAll('.dv-note.on')];
+      const scale = [0, 2, 4, 5, 7, 9, 11]; const freq = (p) => 261.63 * Math.pow(2, (scale[(p - 1) % 7] + 12 * Math.floor((p - 1) / 7)) / 12);
+      const beat = 60 / 132; let t0 = ac.currentTime + 0.1, timers = [];
+      els.forEach((el, k) => {
+        const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = freq(+el.dataset.p);
+        const t = t0 + k * beat; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.18, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + beat * 0.95);
+        o.connect(g).connect(ac.destination); o.start(t); o.stop(t + beat);
+        timers.push(setTimeout(() => { stage.querySelectorAll('.dv-note.now').forEach((x) => x.classList.remove('now')); el.classList.add('now'); }, (t - ac.currentTime) * 1000));
+      });
+      const stop = () => { timers.forEach(clearTimeout); ac.close(); stage.querySelectorAll('.dv-note.now').forEach((x) => x.classList.remove('now')); btn.textContent = `▶ ${zh() ? '弹出这首乐捐曲' : 'Play the donors’ tune'}`; playing = null; };
+      timers.push(setTimeout(stop, els.length * beat * 1000 + 600));
+      playing = { stop }; btn.textContent = `■ ${zh() ? '停止' : 'Stop'}`;
+    });
+  }
+
+  // 3 一人一株草：草越密筹得越多，会随风摇
+  function grass(stage, people, total) {
+    const W = Math.max(300, stage.clientWidth), H = W < 640 ? 200 : 240;
+    let html = '';
+    // 乐捐者平均撒在整片草地上（固定的乱序，每次都一样）
+    const slot = Array.from({ length: total }, (_, i) => i); let sd = 12345;
+    for (let i = total - 1; i > 0; i--) { sd = (sd * 16807) % 2147483647; const j = sd % (i + 1); [slot[i], slot[j]] = [slot[j], slot[i]]; }
+    const who = new Array(total).fill(null); people.forEach((p, k) => { who[slot[k]] = { p, k }; });
+    for (let i = 0; i < total; i++) {
+      const p = who[i] && who[i].p, h0 = hash((p ? p.name : 'x') + i);
+      const x = ((i + 0.5) / total) * (W - 20) + 10 + ((h0 % 7) - 3), h = p ? 70 + (h0 % 110) * (H - 90) / 110 : 14 + (h0 % 10);
+      const bend = ((h0 >> 3) % 14) - 7;
+      html += `<span class="dv-blade${p ? ' on' : ''}" style="left:${x.toFixed(1)}px;height:${h.toFixed(0)}px;--b:${bend}deg;--sw:${(2.4 + (h0 % 20) / 10).toFixed(1)}s;--d:${p ? who[i].k * 30 : 0}ms" ${p ? `data-n="${esc(p.name)}" tabindex="0" aria-label="${esc(p.name)}"` : 'aria-hidden="true"'}></span>`;
+    }
+    stage.style.height = H + 'px';
+    stage.innerHTML = `<div class="dv-ground"></div>${html}`;
+  }
+
+  // 4 印章册：每个名字是一枚朱红印章，一枚一枚盖上去
+  function seals(stage, people, total) {
+    stage.style.height = '';
+    const W = Math.max(300, stage.clientWidth), per = Math.max(3, Math.floor((W + 12) / ((W < 640 ? 64 : 78) + 12)));
+    const rem = total - people.length, showEmpty = Math.min(rem, (per - (people.length % per)) % per + per);
+    stage.innerHTML = `<div class="dv-seals">${Array.from({ length: people.length + showEmpty }, (_, i) => { const p = people[i]; const r = (hash((p ? p.name : '') + i) % 12) - 6;
+      return p ? `<span class="dv-seal on" style="--r:${r}deg;--d:${i * 45}ms" title="${esc(p.name)}"><b style="font-size:${p.name.length > 14 ? 10 : p.name.length > 8 ? 12 : p.name.length > 4 ? 14 : 17}px">${esc(p.name)}</b></span>` : `<span class="dv-seal" style="--r:${r}deg" aria-hidden="true"></span>`; }).join('')}</div>${rem > showEmpty ? `<div class="dv-more">${zh() ? `还有 ${rem} 个空位，等你来盖章` : `${rem} more spaces waiting for your stamp`}</div>` : ''}`;
+  }
+
+  LGM.donorViews = function (box, people, pct) {
+    const total = pct >= 1 ? people.length : Math.max(people.length, Math.round(people.length / Math.max(pct, 0.05)));
+    const views = [['seats', '座位', 'Seats'], ['score', '乐谱', 'Score'], ['grass', '小草', 'Grass'], ['seals', '印章', 'Seals'], ['piggy', '∞', '∞']];
+    let cur; try { cur = localStorage.getItem(KEY); } catch (e) { /* */ }
+    if (!views.some((v) => v[0] === cur)) cur = 'seats';
+    box.innerHTML = `<div class="dv-tabs" role="tablist">${views.map(([k, z, e]) => `<button type="button" role="tab" data-v="${k}" aria-selected="${k === cur}">${zh() ? z : e}</button>`).join('')}</div>
+      <div class="dv-legend"><span><i class="on"></i>${zh() ? `已认捐 ${people.length}` : `${people.length} donors`}</span><span><i></i>${zh() ? `还空着 ${total - people.length}` : `${total - people.length} to go`}</span></div>
+      <div class="dv-view"></div><div class="dv-tip" aria-live="polite">${zh() ? '滑过或轻触，看是谁' : 'Hover or tap to see who'}</div>`;
+    const view = box.querySelector('.dv-view'), tip = box.querySelector('.dv-tip');
+    function show(k) {
+      cur = k; try { localStorage.setItem(KEY, k); } catch (e) { /* */ }
+      box.querySelectorAll('.dv-tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.v === k)));
+      box.querySelector('.dv-legend').style.display = k === 'piggy' ? 'none' : '';
+      view.className = 'dv-view dvv-' + k; view.classList.remove('in');
+      if (k === 'piggy') { view.innerHTML = '<div class="na pg"></div>'; LGM.piggy(view.firstChild, people, pct); tip.style.visibility = 'hidden'; return; }
+      tip.style.visibility = '';
+      ({ seats, score, grass, seals })[k](view, people, total);
+      requestAnimationFrame(() => requestAnimationFrame(() => view.classList.add('in')));
+    }
+    box.querySelector('.dv-tabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b && b.dataset.v !== cur) show(b.dataset.v); });
+    const hint = (e) => { const t = e.target.closest('[data-n]'); if (t) tip.textContent = t.dataset.n; };
+    view.addEventListener('mouseover', hint); view.addEventListener('focusin', hint); view.addEventListener('click', hint);
+    const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); show(cur); } }, { threshold: 0.15 });
+    io.observe(box);
+    let rt, lw = box.clientWidth; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (Math.abs(box.clientWidth - lw) > 40 && cur !== 'piggy' && cur !== 'score' && cur !== 'seals') { lw = box.clientWidth; show(cur); } }, 250); });
   };
 })();

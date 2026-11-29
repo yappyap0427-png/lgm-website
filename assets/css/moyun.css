@@ -396,3 +396,4 @@ h1,h2,h3{overflow-wrap:anywhere}
 @media (max-width:900px){.mh-cao .cao{font-size:clamp(88px,21vw,130px)}}
 .mo-nav.prev{left:2px}.mo-nav.next{right:2px}
 .mh{overflow-x:clip}.mh-photo .tape.b{right:-10px}
+.stage-band{--dv-on-c:#C3271B;--dv-off-c:rgba(239,230,210,.3);--dv-txt-c:#efe6d2;--dv-grass:#8fb35a}
