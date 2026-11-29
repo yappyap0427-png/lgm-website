@@ -351,3 +351,8 @@ h1,h2,h3{overflow-wrap:anywhere}
 .cmp tfoot td{border:0;padding:14px}
 .tier{align-self:start}
 .stage-band{--pg-line:rgba(230,211,163,.55);--pg-c:#efe6d2;--pg-c1:#E6D3A3;--pg-c2:#e2685c}
+/* 首页大幅 v3：标题 → 日期地点 + 按钮 → 照片（都在左栏，由上而下） */
+.mo-row{grid-template-columns:1fr;gap:30px;margin-top:22px}
+.mo-info .mo-when{margin-bottom:18px}
+.mo-row .mo-photo{order:0;width:100%;max-width:640px;justify-self:start;margin-left:6px}
+@media (max-width:1020px){.mo-row .mo-photo{order:0;justify-self:center}}
