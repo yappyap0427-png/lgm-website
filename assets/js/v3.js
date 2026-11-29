@@ -13,6 +13,22 @@
   const wa = (msg) => (waNum ? `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}` : (s.sponsor_email ? `mailto:${s.sponsor_email}` : '#'));
   const pad = (x) => String(x).padStart(2, '0');
   let timers = [];
+  const MO = () => LGM.lang !== 'en'; // 中文 = 墨韵；英文 = Campus
+  const CJK = /[\u4e00-\u9fff]/;
+  const zhInt = (n) => {
+    n = Math.round(+n); if (!n) return '零';
+    const c = '零一二三四五六七八九', u = ['', '十', '百', '千'];
+    const sec = (x) => { let o = '', z = false; for (let i = 3; i >= 0; i--) { const g = Math.floor(x / 10 ** i) % 10; if (g) { if (z && o) o += '零'; o += c[g] + u[i]; z = false; } else if (o) z = true; } return o; };
+    const w = Math.floor(n / 1e4), r = n % 1e4;
+    return ((w ? sec(w) + '万' + (r && r < 1000 ? '零' : '') : '') + (r ? sec(r) : '')).replace(/^一十/, '十');
+  };
+  const zhNum = (n) => (+n > 0 && +n < 1e8 ? zhInt(n) : String(n));
+  const zhDig = (x) => String(x).replace(/\d/g, (k) => '〇一二三四五六七八九'[k]);
+  const zhBig = (v, suf) => {
+    let n = parseFloat(String(v).replace(/[^\d.]/g, '')); if (isNaN(n)) return E(v);
+    suf = String(suf || ''); if (/k/i.test(suf)) n *= 1e3; if (/万/.test(suf)) n *= 1e4; else if (/m/i.test(suf)) n *= 1e6;
+    return zhInt(n) + (/\+/.test(suf) ? '余' : '');
+  };
 
   /* ---------- 小工具 ---------- */
   // 条码：用编号算出固定的粗细
@@ -29,15 +45,17 @@
   const ymd = (t) => t ? `${t.getFullYear()}.${pad(t.getMonth() + 1)}.${pad(t.getDate())}` : '';
   const wk = (t) => t ? L('（' + '日一二三四五六'[t.getDay()] + '）', ' ' + ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][t.getDay()]) : '';
   const hm = (t) => t && (t.getHours() || t.getMinutes()) ? `${pad(t.getHours())}:${pad(t.getMinutes())}` : '';
-  const ticker = (items, cls) => {
-    const one = items.map((x) => `<span>${E(x)}</span>`).join('<span>★</span>');
-    return `<div class="ticker ${cls}" aria-hidden="true"><div class="run">${one}<span>★</span>${one}<span>★</span>${one}<span>★</span>${one}<span>★</span></div></div>`;
+  const ticker = (items, cls, sep = '★') => {
+    const one = items.map((x) => `<span>${E(x)}</span>`).join(`<span>${sep}</span>`) + `<span>${sep}</span>`;
+    return `<div class="ticker ${cls}" aria-hidden="true"><div class="run">${one}${one}${one}${one}</div></div>`;
   };
   const stat = (key) => LGM.live(d.stats).filter((r) => r['数字'] !== '' && String(r['显示在']).includes(key)).sort(LGM.byOrder);
-  const statCells = (rows) => `<div class="cells">${rows.slice(0, 4).map((r, i) => `<div>
+  const statCells = (rows) => MO() ? `<div class="mo-stats">${rows.slice(0, 4).map((r) => `<div><b>${zhBig(r['数字'], r['后缀'])}</b><span>${E(LGM.pick(r, '名称'))}</span><small>${E(r['数字'])}${E(r['后缀'] || '')}</small></div>`).join('')}</div>` : `<div class="cells">${rows.slice(0, 4).map((r, i) => `<div>
       <div class="k">${['TRACK RECORD', 'REACH', 'AUDIENCE', 'SIGNAL'][i]} // ${pad(i + 1)}</div>
       <b>${E(r['数字'])}<sup>${E(r['后缀'] || '')}</sup></b><span>${E(LGM.pick(r, '名称'))}</span></div>`).join('')}</div>`;
-  const head = ({ issue, tag, title, zh, intro, side }) => `
+  const head = ({ issue, tag, title, zh, intro, side, mo }) => MO() && mo ? `
+    <div class="mo-head"><div class="mo-head-t"><div class="mo-kick">${E(mo.k)}</div><h1>${E(mo.t)}</h1>${intro ? `<p>${intro}</p>` : ''}${side || ''}</div>
+      <div class="mo-head-v" aria-hidden="true"><span class="v">${E(mo.v)}</span><span class="mo-seal">小草<br>颂印</span></div></div>` : `
     <div class="issue"><span>${E(issue)}</span><span>${E(L('马来西亚理科大学工程分院 · 槟城', 'USM ENGINEERING CAMPUS · PENANG'))}</span></div>
     <div class="head">
       <div>${tag ? `<span class="tag y">${E(tag)}</span>` : ''}<h1>${title}${zh ? `<span class="zh">${E(zh)}</span>` : ''}</h1></div>
@@ -60,31 +78,38 @@
     partners: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>'
   };
   function chrome() {
-    const title = LGM.setting(d, 'concert_title');
-    document.getElementById('top').innerHTML =
-      ticker(['LITTLEGRAS MUSIC CLUB INDIE ZINE', 'USM ENGINEERING CAMPUS', 'EST. 2000 原创音乐社团', 'NO MUSIC, NO LIFE!', '力量虽小，也朝音乐梦生长'], 'y')
-      + `<header class="hdr"><div class="wrap">
+    const mo = MO();
+    const yr = new Date().getFullYear() + 1;
+    const joinU = s.join_form_url || s.instagram;
+    const navTxt = (zh, en) => mo ? zh : en[0] + en.slice(1).toLowerCase();
+    document.getElementById('top').innerHTML = `<header class="hdr"><div class="wrap">
           <a class="brand" href="index.html"><img src="${(window.LGM_BASE || '')}assets/img/logo.png" alt="小草颂 LGM logo">
-            <span><b>LITTLEGRAS</b><small>小草颂 LGM ·<br>EST. 2000</small></span><span class="vinyl">VINYL<br>CLUB</span></a>
-          <nav class="nav" aria-label="${E(L('主选单', 'Main menu'))}">${NAV.map(([k, h, zh, en]) => `<a href="${h}" class="${page === k ? 'on' : ''}" ${page === k ? 'aria-current="page"' : ''}>${LGM.lang === 'en' ? `${en[0] + en.slice(1).toLowerCase()}<small>${zh}</small>` : `${zh}<small>(${en})</small>`}</a>`).join('')}</nav>
-          <button class="lang" type="button" aria-label="切换语言 / Switch language">${LGM.lang === 'en' ? '中文<br>/EN' : 'EN<br>/中文'}</button>
-          <a class="join" href="${E(s.join_form_url || s.instagram || 'about.html')}" ${s.join_form_url || s.instagram ? 'target="_blank" rel="noopener"' : ''}>${LGM.lang === 'en' ? 'Join us<small>加入我们 [VIP]</small>' : '加入我们<small>JOIN US [VIP]</small>'}</a>
+            <span>${mo ? '<b>小草颂</b><small>LitleGras Music Club · 理大工程系分院</small>' : '<b>LitleGras Music Club</b><small>小草颂 · USM Engineering Campus</small>'}</span></a>
+          <nav class="nav" aria-label="${E(L('主选单', 'Main menu'))}">${NAV.map(([k, h, zh, en]) => `<a href="${h}" class="${page === k ? 'on' : ''}" ${page === k ? 'aria-current="page"' : ''}>${navTxt(zh, en)}</a>`).join('')}</nav>
+          <button class="lang" type="button" aria-label="切换语言 / Switch language">${mo ? 'EN' : '中文'}</button>
+          <a class="join" href="${E(joinU || 'about.html')}" ${joinU ? 'target="_blank" rel="noopener"' : ''}>${mo ? '加入我们' : 'JOIN US ✺'}</a>
         </div></header>`
-      + ticker([`${cur}TH ANNUAL CONCERT${title ? ' 《' + title + '》' : ''}`, L('招商进行中', 'SPONSORS WANTED'), 'USM ENGINEERING CAMPUS NIBONG TEBAL', `${s.audience_target || '500+'} LIVE CAPACITY`, L('原创音乐 · 自创歌曲', 'ORIGINAL MUSIC ONLY')], 'r');
+      + (mo ? '' : ticker(['ORIGINAL MUSIC', 'CAMPUS BAND CLUB', `${cur} CONCERTS & COUNTING`, 'JOIN THE JAM', 'SINCE 2000'], 'lime', '✺'));
     document.querySelector('.lang').addEventListener('click', () => LGM.toggleLang());
-    document.getElementById('foot').innerHTML = `<footer class="ftr">
-        <div class="ftr-strip"><span>PUNCH CARD / PASS CODE: #LGM-USM-2000-${new Date().getFullYear() + 1} / STATUS: INDIE UNDERGROUND LIVE</span><span>MADE WITH PASSION & NOISE ♥</span></div>
-        <div class="wrap">
-          <div class="ftr-main">
-            <div><p><span class="chip">小草颂 LGM</span><b class="mono">EST. 2000 // USMKK</b></p>
-              <p>${E(LGM.setting(d, 'about') || '').slice(0, 220)}</p>
-              ${s.email ? `<p class="mono" style="font-size:12px">✉ <a href="mailto:${E(s.email)}" style="color:#eee">${E(s.email)}</a></p>` : ''}</div>
-            <div><h4>ARCHIVES & PASSES</h4><nav>${NAV.map(([, h, zh, en]) => `<a href="${h}">${zh} (${en[0] + en.slice(1).toLowerCase()})</a>`).join('')}</nav></div>
-            <div><h4>COMMUNITY FREQUENCIES</h4><p>${E(L('关注我们的社群，演出、招新和新歌都会第一时间公布。', 'Follow us for gigs, recruitment and new releases.'))}</p>
-              <div class="soc">${[['Instagram', s.instagram], ['Facebook', s.facebook], ['YouTube', s.youtube]].filter(([, u]) => u).map(([n, u]) => `<a href="${E(u)}" target="_blank" rel="noopener">${n}</a>`).join('')}</div></div>
-          </div>
-          <div class="ftr-bot"><span>© 2000–${new Date().getFullYear() + 1} LITTLEGRAS MUSIC CLUB (小草颂). ALL RIGHTS RESERVED.</span><span>USM ENGINEERING CAMPUS · DIY PRINT MEDIA DIVISION</span></div>
-        </div></footer>`;
+    const soc = [['Instagram', s.instagram], ['Facebook', s.facebook], ['YouTube', s.youtube]].filter(([, u]) => u).map(([n, u]) => `<a href="${E(u)}" target="_blank" rel="noopener">${n}</a>`).join('');
+    const mail = s.email ? `<p class="mono" style="font-size:12px">✉ <a href="mailto:${E(s.email)}">${E(s.email)}</a></p>` : '';
+    document.getElementById('foot').innerHTML = mo ? `<footer class="ftr mo-ftr"><div class="wrap">
+        <div class="mo-ftr-top"><span class="cao" aria-hidden="true">小草颂</span><p class="q">力量虽小，<br>也朝音乐梦生长。</p><span class="mo-seal" aria-hidden="true">小草<br>颂印</span></div>
+        <div class="ftr-main">
+          <div><p>${E(LGM.setting(d, 'about') || '').slice(0, 160)}…</p>${mail}</div>
+          <div><h4>栏目</h4><nav>${NAV.map(([, h, zh]) => `<a href="${h}">${zh}</a>`).join('')}</nav></div>
+          <div><h4>关注我们</h4><p>演出、招新和新歌，都会第一时间在这里公布。</p><div class="soc">${soc}</div></div>
+        </div>
+        <div class="ftr-bot"><span>© 二〇〇〇—${zhDig(yr)} 小草颂 LitleGras Music Club</span><span>理大工程系分院 · 槟城</span></div>
+      </div></footer>` : `<footer class="ftr cp-ftr"><div class="wrap">
+        <div class="cp-big" aria-hidden="true">LGM</div>
+        <div class="ftr-main">
+          <div><p>${E(LGM.setting(d, 'about') || '').slice(0, 180)}…</p>${mail}</div>
+          <div><h4>EXPLORE</h4><nav>${NAV.map(([, h, , en]) => `<a href="${h}">${en[0] + en.slice(1).toLowerCase()}</a>`).join('')}</nav></div>
+          <div><h4>FOLLOW THE NOISE</h4><p>Gigs, recruitment and new songs drop here first.</p><div class="soc">${soc}</div></div>
+        </div>
+        <div class="ftr-bot"><span>© 2000–${yr} LitleGras Music Club · USM Engineering Campus</span><span>made loud by students ♥</span></div>
+      </div></footer>`;
     let tb = document.getElementById('tabbar');
     if (!tb) { tb = document.createElement('nav'); tb.id = 'tabbar'; tb.className = 'tabbar'; tb.setAttribute('aria-label', 'Tab'); document.body.appendChild(tb); }
     tb.innerHTML = NAV.map(([k, h, zh, en]) => `<a href="${h}" class="${page === k ? 'on' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${L(zh.slice(0, 2), en[0] + en.slice(1).toLowerCase())}</a>`).join('');
@@ -94,6 +119,7 @@
 
   /* ---------- 大门票：本届音乐会 ---------- */
   function gigTicket() {
+    if (MO()) return moGig();
     const title = LGM.setting(d, 'concert_title');
     const en = s.concert_title_en || '';
     const t = parseDT(s.concert_datetime);
@@ -126,6 +152,24 @@
         </div>
       </div>`;
   }
+  function moGig() {
+    const title = LGM.setting(d, 'concert_title');
+    const t = parseDT(s.concert_datetime);
+    const venue = LGM.setting(d, 'venue');
+    const phase = s.phase || '招商期';
+    const status = phase === '宣传期' ? '售票中' : phase === '回顾期' ? '已落幕' : '招商进行中';
+    const rows = [['日期', t ? `${zhDig(t.getFullYear())}年${zhNum(t.getMonth() + 1)}月${zhNum(t.getDate())}日${wk(t)}` : LGM.month(s.concert_month)], ['时间', hm(t)], ['地点', venue], ['席次', s.audience_target ? s.audience_target + ' 席' : ''], ['票价', s.ticket_price]].filter(([, v]) => v);
+    return `<div class="label">本届演出</div>
+      <div class="mo-gig">
+        <div class="mo-gig-v"><span class="a">第${zhNum(cur)}届音乐创作演绎会</span>${title ? `<span class="b">《${E(title)}》</span>` : ''}</div>
+        <div class="mo-gig-body"><span class="tag r">● ${status}</span>
+          <dl class="mo-rows">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${E(v)}</dd></div>`).join('')}</dl>
+          <div class="cd" id="cd"></div>
+          <div class="btns">${s.ticket_url && phase === '宣传期' ? `<a class="btn y" href="${E(s.ticket_url)}" target="_blank" rel="noopener">索取门票 →</a>` : `<a class="btn y" href="partners.html">成为赞助伙伴 →</a>`}
+            ${t ? `<a class="btn sm" href="${icsHref(t, title, venue)}" download="LGM-${E(cur)}.ics">加入行事历</a>` : ''}</div></div>
+        ${t ? `<div class="mo-gig-date" aria-hidden="true"><span class="m">${zhNum(t.getMonth() + 1)}月</span><b>${zhNum(t.getDate())}</b><span class="y">${zhDig(t.getFullYear())}</span><span class="mo-seal">演出<br>之日</span></div>` : ''}
+      </div>`;
+  }
   function icsHref(t, title, venue) {
     const z = (x) => x.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
     const end = new Date(t.getTime() + 3.5 * 3600e3);
@@ -141,18 +185,20 @@
   /* ---------- 季程：常年活动 ---------- */
   function season() {
     const acts = LGM.split(LGM.setting(d, 'annual_activities'));
-    const tagOf = (x) => /音乐会|Concert/i.test(x) ? ['FLAGSHIP', 'r'] : /金锋|Golden/i.test(x) ? ['NATIONAL', 'y'] : /比赛|Competition/i.test(x) ? ['CONTEST', 'c'] : /迎新|Welcom/i.test(x) ? ['ICE-BREAK', 'm'] : /课|class/i.test(x) ? ['ROUTINE', ''] : ['LIVE GIG', ''];
-    return `<div class="sec"><div class="label y">FULL YEAR PROGRAMME INDEX</div>
-      <div class="sec-h"><h2>SEASON TIMELINE <em>// ${E(L('一年做的事', 'WHAT WE DO'))}</em></h2><span class="tag">${acts.length} CYCLES · 365 DAYS ACTIVE</span></div>
+    const tagOf = (x) => /音乐会|Concert/i.test(x) ? [L('主秀', 'FLAGSHIP'), 'r'] : /金锋|Golden/i.test(x) ? [L('全国', 'NATIONAL'), 'y'] : /比赛|Competition/i.test(x) ? [L('比赛', 'CONTEST'), 'c'] : /迎新|Welcom/i.test(x) ? [L('迎新', 'ICE-BREAK'), 'm'] : /课|class/i.test(x) ? [L('常规', 'ROUTINE'), ''] : [L('演出', 'LIVE GIG'), ''];
+    return `<div class="sec"><div class="label y">${E(L('常年活动', 'FULL YEAR PROGRAMME'))}</div>
+      <div class="sec-h"><h2>SEASON TIMELINE <em>// ${E(L('一年做的事', 'WHAT WE DO'))}</em></h2><span class="tag">${E(L(`${acts.length} 项 · 全年都在玩音乐`, `${acts.length} CYCLES · 365 DAYS ACTIVE`))}</span></div>
       <div class="grid">${acts.map((a, i) => { const [tg, c] = tagOf(a); return `<div class="stub">
         <div class="stub-top"><span class="tag y">${pad(i + 1)}</span><span class="tag ${c}">${tg}</span></div>
-        <h3>${E(a)}</h3><div class="stub-foot"><span>LGM // ${pad(i + 1)}</span><span>${E(L('常年', 'ANNUAL'))}</span></div></div>`; }).join('')}</div></div>`;
+        <h3>${E(a)}</h3><div class="stub-foot"><span>${MO() ? '其' + zhNum(i + 1) : 'LGM // ' + pad(i + 1)}</span><span>${E(L('常年', 'ANNUAL'))}</span></div></div>`; }).join('')}</div></div>`;
   }
 
   /* ---------- 底片：活动照片 ---------- */
   function film(rows, title) {
     const ev = rows.filter((r) => r['封面']).slice(0, 10);
     if (!ev.length) return '';
+    if (MO()) return `<div class="sec"><div class="sec-h"><h2>现场留影<em>STAGE MOMENTS</em></h2><span class="mo-note">往右滑，看一卷一卷的回忆 →</span></div>
+      <div class="mo-scroll"><div class="mo-scroll-in">${ev.map((r) => `<a class="mo-pic" href="${r['连结'] ? E(r['连结']) : 'events.html'}" ${r['连结'] ? 'target="_blank" rel="noopener"' : ''}>${LGM.imgTag(r['封面'], LGM.pick(r, '名称'), '')}<span class="cap">${E(LGM.pick(r, '名称'))}</span><small>${E(String(r['日期'] || '').slice(0, 7).replace('-', '.'))}</small></a>`).join('')}</div></div></div>`;
     return `<div class="sec film"><div class="label">35MM ANALOG ARCHIVE // ${E(L('现场底片', 'STAGE MOMENTS'))}</div>
       <div class="sec-h"><h2>${title || 'LIVEHOUSE MEMORIES & STAGE MOMENTS'}</h2><span class="mono" style="font-size:10px;color:var(--yellow)">KODAK 400 · ISO PRINT NOISE</span></div>
       <div class="frames">${ev.map((r, i) => `<a class="frame" href="${r['连结'] ? E(r['连结']) : 'events.html'}" ${r['连结'] ? 'target="_blank" rel="noopener"' : ''} style="text-decoration:none;color:#fff">
@@ -170,7 +216,7 @@
       <h3>${E(LGM.pick(r, '名称'))}</h3>
       ${LGM.lang === 'zh' && r['名称_en'] && r['名称_en'] !== r['名称_zh'] ? `<div class="en">${E(r['名称_en'])}</div>` : '<div class="en"></div>'}
       ${LGM.pick(r, '简介') ? `<p>${E(LGM.pick(r, '简介'))}</p>` : ''}
-      <div class="stub-foot"><span>VENUE: ${E(r['地点'] || 'TBA')}</span>${r['连结'] ? `<a href="${E(r['连结'])}" target="_blank" rel="noopener">${E(L('贴文 →', 'POST →'))}</a>` : `<span>${E(LGM.termName(r['届数']))}</span>`}</div>
+      <div class="stub-foot"><span>${E(L('地点：', '@ '))}${E(r['地点'] || 'TBA')}</span>${r['连结'] ? `<a href="${E(r['连结'])}" target="_blank" rel="noopener">${E(L('贴文 →', 'POST →'))}</a>` : `<span>${E(LGM.termName(r['届数']))}</span>`}</div>
     </div>`;
   };
 
@@ -183,17 +229,18 @@
     const credits = [['作词', 'LYRICS'], ['作曲', 'MELODY'], ['编曲', 'ARR.']].filter(([k]) => r[k]).map(([k, en]) => `<div><dt>${L(k, en)}</dt><dd>${E(r[k])}</dd></div>`).join('');
     return `<div class="stub trk sleeve" data-term="${E(r['届数'])}" data-award="${award ? 1 : 0}">
       <div class="cover"></div>
-      <div class="stub-top"><span class="tag ${award ? 'r' : 'k'}">${award ? E(L('金锋奖', 'AWARD')) : E(r['年份'] || 'LGM')}</span><span class="mono" style="font-size:10px;font-weight:700">STUB #${pad(i + 1)}</span></div>
+      <div class="stub-top"><span class="tag ${award ? 'r' : 'k'}">${award ? E(L('金锋奖', 'AWARD')) : E(r['年份'] || 'LGM')}</span><span class="mono" style="font-size:10px;font-weight:700">${MO() ? '其' + zhNum(i + 1) : 'TRACK ' + pad(i + 1)}</span></div>
       <h3>《${E(r['歌名'])}》</h3>
       <div class="en">${E([r['拼音'] || r['英文名'], r['年份'], r['届数'] ? LGM.termName(r['届数']) : ''].filter(Boolean).join(' · '))}</div>
       ${award ? `<p><b>${E(L('荣誉', 'HONOUR'))}:</b> ${E(award)}</p>` : ''}
       ${credits ? `<dl class="credits" style="margin-bottom:10px">${credits}</dl>` : ''}
-      <div class="stub-foot"><span>SERIAL: LGM-${E(r['年份'] || '0000')}-${pad(i + 1)}</span>
+      <div class="stub-foot"><span>${MO() ? E(r['作曲'] ? '曲 · ' + r['作曲'] : '小草颂原创') : 'SERIAL: LGM-' + E(r['年份'] || '0000') + '-' + pad(i + 1)}</span>
         <span class="acts">${id ? `<button type="button" class="btn y sm listen" data-id="${id}" data-from="${from}" data-len="${len}" aria-label="${E(L('试听', 'Play'))}：${E(r['歌名'])}">▶ ${E(L('试听', 'PLAY'))}</button><a class="btn sm" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${E(L('完整', 'FULL'))}</a>` : ''}</span></div>
     </div>`;
   };
   function featured(r) {
     if (!r) return '';
+    if (MO()) return moFeatured(r);
     const id = LGM.ytId(r['youtube']);
     const from = Math.max(0, parseInt(r['试听开始'], 10) || 60), len = Math.min(90, parseInt(r['试听秒数'], 10) || 30);
     const award = LGM.pick(r, '获奖');
@@ -217,6 +264,20 @@
       </div></div>`;
   }
 
+  function moFeatured(r) {
+    const id = LGM.ytId(r['youtube']);
+    const from = Math.max(0, parseInt(r['试听开始'], 10) || 60), len = Math.min(90, parseInt(r['试听秒数'], 10) || 30);
+    const award = LGM.pick(r, '获奖');
+    const credits = [['作词', 'LYRICS'], ['作曲', 'MELODY'], ['编曲', 'ARR.']].filter(([k]) => r[k]).map(([k]) => `<div><dt>${k}</dt><dd>${E(r[k])}</dd></div>`).join('');
+    return `<div class="mo-score sleeve">
+      <div class="cover"><div class="mo-score-paper" aria-hidden="true"><span class="jp">1=C 4/4　　5 5 6 1 | 7 6 5 — | 3 5 6 5 | 3 2 1 — |</span><span class="t">${E(r['歌名'])}</span><span class="jp">2 3 5 6 | 1 — 7 6 | 5 3 2 3 | 1 — — 0 ‖</span><span class="mo-seal">原创</span></div></div>
+      <div class="mo-score-info"><div class="tags">${award ? `<span class="tag r">${E(award)}</span>` : ''}${r['届数'] ? `<span class="tag">${E(LGM.termName(r['届数']))}</span>` : ''}</div>
+        <h2>《${E(r['歌名'])}》</h2><div class="en">${E([r['拼音'], r['英文名']].filter(Boolean).join(' · '))}</div>
+        ${credits ? `<dl class="credits">${credits}</dl>` : ''}
+        <div class="btns">${id ? `<button type="button" class="btn y listen" data-id="${id}" data-from="${from}" data-len="${len}">▶ 试听 ${len} 秒</button><a class="btn" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">完整版 ↗</a>` : ''}</div></div>
+    </div>`;
+  }
+
   /* ---------- 赞助商 logo 墙 ---------- */
   // 两排反方向滚动；滑鼠移上去会停
   function allies() {
@@ -238,7 +299,7 @@
 
   /* ---------- 招新黄块 ---------- */
   const recruit = () => `<div class="sec recruit">
-      <span class="tag k">RECRUITMENT ONGOING</span>
+      <span class="tag k">${E(L('招新进行中', 'RECRUITMENT ONGOING'))}</span>
       <h2>${E(L('接棒小草火种！', 'JOIN THE CREW!'))}<br>${E(L('不会乐器也能加入。', 'No instrument needed.'))}</h2>
       <p>${E(L('创作、表演、宣传、设计、舞台——总有一个位置是你的。', 'Songwriting, performing, publicity, design, stage — there is a place for you.'))}</p>
       <div class="btns">${s.join_form_url ? `<a class="btn k" href="${E(s.join_form_url)}" target="_blank" rel="noopener">${E(L('填写招新表', 'RECRUIT FORM'))} →</a>` : ''}
@@ -250,7 +311,6 @@
     const en = s.concert_title_en || '';
     const t = parseDT(s.concert_datetime);
     const venue = LGM.setting(d, 'venue');
-    const zhNum = (n) => { n = +n; const c = '零一二三四五六七八九'; if (!n || n > 99) return String(n); const a = Math.floor(n / 10), b = n % 10; return (a ? (a > 1 ? c[a] : '') + '十' : '') + (b ? c[b] : ''); };
     const parts = title ? title.split('·') : [];
     const tt = title ? parts.map((x, i) => `<span class="b">${i ? '·' : '《'}${E(x)}${i === parts.length - 1 ? '》' : ''}</span>`).join('') : E(L('小草颂', 'LitleGras'));
     const list = [...feat, ...songs.filter((r) => !feat.includes(r))].slice(0, 3);
@@ -273,6 +333,20 @@
       </div>` : ''}`;
   }
 
+  function campusHero() {
+    const jU = s.join_form_url || s.instagram;
+    return `<section class="cp-hero"><div class="cp-in">
+        <div class="cp-txt"><span class="cp-pill">USM ENGINEERING CAMPUS · STUDENT BAND CLUB</span>
+          <h1>WE WRITE<br>OUR OWN<br><span>SONGS.</span></h1>
+          <p class="cp-hand">( and then we play them LOUD )</p>
+          <div class="btns"><a class="btn y" href="music.html">▶ Listen to our originals</a><a class="btn ghost" href="${E(jU || 'about.html')}" ${jU ? 'target="_blank" rel="noopener"' : ''}>Join the club →</a></div></div>
+        <figure class="cp-photo"><span class="tape"></span>${LGM.imgTag(s.hero_photo || 'photos/hero-group.jpg', 'LGM crew', '', true)}<figcaption>the ${E(cur)}th crew ♥ jam night</figcaption></figure>
+        <span class="cp-st est" aria-hidden="true">EST.<br>2000</span>
+        <span class="cp-st orig" aria-hidden="true">100% ORIGINAL</span>
+        <span class="cp-st star" aria-hidden="true"><svg viewBox="0 0 100 100"><polygon points="${Array.from({ length: 28 }, (_, k) => { const a = Math.PI * k / 14, rr = k % 2 ? 40 : 50; return (50 + rr * Math.sin(a)).toFixed(1) + ',' + (50 - rr * Math.cos(a)).toFixed(1); }).join(' ')}"/></svg><b>${E(cur)}th<br>ANNUAL<br>CONCERT</b></span>
+      </div></section>`;
+  }
+
   /* ================= 各页 ================= */
   const P = {};
 
@@ -281,10 +355,10 @@
     const feat = songs.filter((r) => LGM.on(r['精选']));
     const raw = String(s.donation_progress || '').replace('%', '').trim();
     return `<div class="wrap">
-      ${moHero(feat)}
+      ${MO() ? moHero(feat) : campusHero()}
       ${gigTicket()}
       ${raw !== '' && num(raw) < 100 ? `<div class="sec"><a class="slip" href="partners.html#donate" style="display:block;text-decoration:none">
-        <div class="slip-top"><span>DONATION DISPATCH // ${E(L('乐捐进度', 'FUNDRAISING'))}</span><span>STATUS: OPEN</span></div>
+        <div class="slip-top"><span>${E(L('乐捐进度', 'DONATION DISPATCH // FUNDRAISING'))}</span><span>${E(L('进行中', 'STATUS: OPEN'))}</span></div>
         <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:14px 18px"><span style="font-size:42px;line-height:1">∞</span>
           <div style="flex:1 1 280px"><b>${E(L(`第 ${cur} 届乐捐已筹 ${Math.round(num(raw))}%`, `${cur}th concert donations: ${Math.round(num(raw))}%`))}</b><div style="border:2px solid var(--ink);height:14px;margin-top:8px;background:#fff"><div style="height:100%;width:${num(raw)}%;background:var(--yellow);border-right:2px solid var(--ink)"></div></div></div>
           <span class="btn sm y">${E(L('一起填满 ∞', 'HELP FILL ∞'))} →</span></div></a></div>` : ''}
@@ -303,7 +377,7 @@
     const terms = [...new Set(ev.map((r) => String(r['届数'])))].sort((a, b) => b - a);
     return `<div class="wrap">
       ${head({ issue: `ISSUE #${cur} · USM GIG PASS ALL ACCESS // 365 DAYS OF LIVE NOISE`, tag: L('年度指标活动总览 · TOUR CALENDAR', 'TOUR CALENDAR'),
-        title: 'GIG SCHEDULE <span class="hl">& EVENTS.</span>', intro: E(L('四季轮转，每一场 Live 都是理大工程岛屿上的燃点。珍藏每一张现场票根，感受青年创作者的原创跃动。', 'Every gig is a spark on campus. Keep every stub.')) })}
+        mo: { k: '一年四季 · 每一场都是现场', t: '年度活动', v: '一场接一场 · 唱下去' }, title: 'GIG SCHEDULE <span class="hl">& EVENTS.</span>', intro: E(L('四季轮转，每一场 Live 都是理大工程岛屿上的燃点。珍藏每一张现场票根，感受青年创作者的原创跃动。', 'Every gig is a spark on campus. Keep every stub.')) })}
       ${gigTicket()}
       ${season()}
       ${film(ev)}
@@ -323,8 +397,8 @@
     const terms = (d.terms || []).filter((t) => t['播放清单']);
     return `<div class="wrap">
       ${head({ issue: `ISSUE #${cur} · USM 机电原创典藏 // TAPE & VINYL VAULT`, tag: `${songs.length}+ ${L('原创作品', 'ORIGINAL TRACKS')}`,
-        title: 'MUSIC <span class="hl">ARCHIVE.</span>', intro: E(L('二十余年，数百首工科原创。收录历届原创作品、年度演出现场与金锋奖得奖作品。', 'Two decades of originals written by engineering students.')),
-        side: `<div class="mono" style="border:2px solid var(--ink);padding:6px 10px;font-size:11px;font-weight:700">TAPE REEL COUNTER <span style="color:var(--coral)">${pad(songs.length)}:${pad(years.length)}</span> · ● REC READY</div>` })}
+        mo: { k: `${songs.length} 首原创 · 二〇〇〇至今`, t: '音乐作品', v: '自己写的歌 · 自己唱' }, title: 'MUSIC <span class="hl">ARCHIVE.</span>', intro: E(L('二十余年，数百首工科原创。收录历届原创作品、年度演出现场与金锋奖得奖作品。', 'Two decades of originals written by engineering students.')),
+        side: `<div class="mono" style="border:2px solid var(--ink);padding:6px 10px;font-size:11px;font-weight:700">${E(L('收录', 'TAPE REEL COUNTER'))} <span style="color:var(--coral)">${pad(songs.length)}:${pad(years.length)}</span> · ● REC READY</div>` })}
       ${featured(feat[0] || songs[0])}
       <div class="sec">
         <input class="input" id="song-q" type="search" placeholder="${E(L('搜寻歌名 / 作词 / 作曲…', 'Search title / lyricist / composer…'))}" aria-label="${E(L('搜寻歌曲', 'Search songs'))}" style="margin-bottom:10px;width:100%">
@@ -337,10 +411,10 @@
       </div>
       ${terms.length ? `<div class="sec"><div class="sec-h"><h2>LIVE TAPES <em>// ${E(L('历届演出现场', 'CONCERT PLAYLISTS'))}</em></h2></div>
         <div class="grid">${terms.map((t) => `<a class="stub" href="${E(t['播放清单'])}" target="_blank" rel="noopener" style="text-decoration:none">
-          <div class="stub-top"><span class="tag k">${E(LGM.termName(t['届数']))}</span><span class="tag c">PLAYLIST</span></div>
-          <h3>《${E(LGM.pick(t, '主题'))}》</h3><div class="en">${E(t['学年'] || '')} LIVE RECORDINGS</div>
+          <div class="stub-top"><span class="tag k">${E(LGM.termName(t['届数']))}</span><span class="tag c">${E(L('播放清单', 'PLAYLIST'))}</span></div>
+          <h3>《${E(LGM.pick(t, '主题'))}》</h3><div class="en">${E(t['学年'] || '')} ${E(L('现场录音', 'LIVE RECORDINGS'))}</div>
           <div class="stub-foot"><span>YOUTUBE</span><span>${E(L('播放', 'PLAY'))} ↗</span></div></a>`).join('')}</div></div>` : ''}
-      ${s.youtube ? `<div class="sec slip"><div class="slip-top"><span>AVAILABLE EVERYWHERE</span><span>STREAMING</span></div>
+      ${s.youtube ? `<div class="sec slip"><div class="slip-top"><span>${E(L('在线收听', 'AVAILABLE EVERYWHERE'))}</span><span>${E(L('随时听', 'STREAMING'))}</span></div>
         <div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center;padding:16px 18px"><b style="font-size:20px">${E(L('在 YouTube 听小草颂全部原创作品', 'Hear every LGM original on YouTube'))}</b>
         <a class="btn r" href="${E(s.youtube)}" target="_blank" rel="noopener">▶ YOUTUBE</a></div></div>` : ''}
     </div>`;
@@ -356,36 +430,36 @@
     const yearOf = (x) => (String(x['日期']).match(/^\d{4}/) || [])[0] || (x['学年'] && /\/(\d{2})/.test(x['学年']) ? '20' + x['学年'].split('/')[1].slice(0, 2) : '');
     const rows = {};
     const row = (y) => (rows[y] = rows[y] || []);
-    (d.terms || []).forEach((x) => { const y = yearOf(x); if (x['主题_zh'] && y && +y <= new Date().getFullYear()) row(y).push(`<a class="it" href="term.html?t=${encodeURIComponent(x['届数'])}">${x['海报'] ? LGM.imgTag(x['海报'], '', '') : ''}<span><span class="mono" style="font-size:10px;font-weight:700">${E(LGM.termName(x['届数']))}</span><br><b>《${E(LGM.pick(x, '主题'))}》</b></span><span class="tag y">CONCERT</span></a>`); });
-    songs.filter((r) => r['获奖_zh'] && r['年份']).forEach((r) => row(r['年份']).push(`<div class="it"><b>《${E(r['歌名'])}》</b><span>${E(LGM.pick(r, '获奖'))}</span><span class="tag r">AWARD</span></div>`));
-    LGM.live(d.awards_other).filter((r) => r['年份']).forEach((r) => row(r['年份']).push(`<div class="it"><span>${E(LGM.pick(r, '内容'))}</span><span class="tag c">MILESTONE</span></div>`));
+    (d.terms || []).forEach((x) => { const y = yearOf(x); if (x['主题_zh'] && y && +y <= new Date().getFullYear()) row(y).push(`<a class="it" href="term.html?t=${encodeURIComponent(x['届数'])}">${x['海报'] ? LGM.imgTag(x['海报'], '', '') : ''}<span><span class="mono" style="font-size:10px;font-weight:700">${E(LGM.termName(x['届数']))}</span><br><b>《${E(LGM.pick(x, '主题'))}》</b></span><span class="tag y">${E(L('音乐会', 'CONCERT'))}</span></a>`); });
+    songs.filter((r) => r['获奖_zh'] && r['年份']).forEach((r) => row(r['年份']).push(`<div class="it"><b>《${E(r['歌名'])}》</b><span>${E(LGM.pick(r, '获奖'))}</span><span class="tag r">${E(L('获奖', 'AWARD'))}</span></div>`));
+    LGM.live(d.awards_other).filter((r) => r['年份']).forEach((r) => row(r['年份']).push(`<div class="it"><span>${E(LGM.pick(r, '内容'))}</span><span class="tag c">${E(L('里程碑', 'MILESTONE'))}</span></div>`));
     return `<div class="wrap">
       ${head({ issue: `ISSUE #${cur} · ARCHIVE VAULT // COMMITTEE POSTER`, tag: L('历届筹委与草印编年史', 'COMMITTEE & CHRONICLE'),
-        title: 'HISTORY <span class="hl">& CREW.</span>', zh: L('历届筹委与草印编年史', ''), intro: E(L('二十多年来，一届接一届的小草把原创音乐唱下去。每一个名字，都是这棵草的一片叶子。', 'Generation after generation keeping original music alive.')),
-        side: `<div class="cells" style="grid-template-columns:1fr 1fr;width:100%"><div><div class="k">GENERATIONS</div><b>${E(cur)}</b></div><div><div class="k">NAMES ARCHIVED</div><b>${people.length}</b></div></div>` })}
+        mo: { k: '一届接一届', t: '历届筹委', v: '每一个名字 · 都是一片叶子' }, title: 'HISTORY <span class="hl">& CREW.</span>', zh: L('历届筹委与草印编年史', ''), intro: E(L('二十多年来，一届接一届的小草把原创音乐唱下去。每一个名字，都是这棵草的一片叶子。', 'Generation after generation keeping original music alive.')),
+        side: `<div class="cells" style="grid-template-columns:1fr 1fr;width:100%"><div><div class="k">${E(L('传承届数', 'GENERATIONS'))}</div><b>${E(cur)}</b></div><div><div class="k">${E(L('收录名字', 'NAMES ARCHIVED'))}</div><b>${people.length}</b></div></div>` })}
       ${t['团照'] || crew.length ? `<div class="sec"><div class="label">${E(L(`第 ${cur} 届执委会`, `${cur}TH COMMITTEE`))} // ${E(t['学年'] || '')} CREW PASSES</div>
         <div class="crew-top">${t['团照'] ? `<div class="crew-photo">${LGM.imgTag(t['团照'], 'Committee', '')}<span class="cap">${E(t['学年'] || '')} LITTLEGRAS COMMITTEE</span></div>` : '<div></div>'}
-          <div class="crew-note"><span class="tag y" style="align-self:flex-start">CURRENT ASSIGNMENT</span>
+          <div class="crew-note"><span class="tag y" style="align-self:flex-start">${E(L('本届使命', 'CURRENT ASSIGNMENT'))}</span>
             <blockquote>「${E(LGM.setting(d, 'concert_title') ? L(`以《${LGM.setting(d, 'concert_title')}》之名，延续二十七年草根之火。`, `Carrying the flame as 《${LGM.setting(d, 'concert_title')}》.`) : L('力量虽小，也朝音乐梦生长。', 'Small but growing.'))}」</blockquote>
-            <dl><div><span>CREW DIVISIONS</span><span>${roles.length}</span></div><div><span>TOURING TARGET</span><span>${E(LGM.setting(d, 'venue') || '')}</span></div><div><span>SHOW DATE</span><span>${E(ymd(parseDT(s.concert_datetime)))}</span></div></dl></div></div>
+            <dl><div><span>${E(L('部门', 'CREW DIVISIONS'))}</span><span>${roles.length}</span></div><div><span>${E(L('演出地点', 'TOURING TARGET'))}</span><span>${E(LGM.setting(d, 'venue') || '')}</span></div><div><span>${E(L('演出日期', 'SHOW DATE'))}</span><span>${E(ymd(parseDT(s.concert_datetime)))}</span></div></dl></div></div>
         ${crew.length ? `<div class="grid" style="margin-top:20px">${crew.map((r, i) => `<div class="pass"><span class="no">${pad(i + 1)}</span>
           <span class="tag ${i === 0 ? 'r' : 'y'}">${E(LGM.pick(r, '职位'))}</span><h3>${E(String(r['成员']).split(/\s(?=[A-Za-z])/)[0])}</h3>
           <div class="en">${E((String(r['成员']).match(/[A-Za-z][A-Za-z\s]+$/) || [''])[0])}</div>${barcode('PASS-' + cur + '-' + i)}
           <div class="foot"><span>PASS ID: LGM-${E(cur)}-${pad(i + 1)}</span><span>ALL ACCESS</span></div></div>`).join('')}</div>` : ''}
         ${roles.length > crew.length ? `<div class="label y" style="margin-top:26px">${E(L('部门分配', 'DIVISION DISPATCH'))}</div>
-          <div class="grid">${roles.map((r, i) => `<div class="stub"><div class="stub-top"><span class="tag ${['y', 'c', 'm', 'r'][i % 4]}">DEPT-${pad(i + 1)}</span><span class="mono" style="font-size:10px">STATUS: ${r['成员'] ? 'ASSIGNED' : 'RECRUITING'}</span></div>
+          <div class="grid">${roles.map((r, i) => `<div class="stub"><div class="stub-top"><span class="tag ${['y', 'c', 'm', 'r'][i % 4]}">${E(L('部门 ' + zhNum(i + 1), 'DEPT-' + pad(i + 1)))}</span><span class="mono" style="font-size:10px">${E(r['成员'] ? L('已就位', 'STATUS: ASSIGNED') : L('招募中', 'STATUS: RECRUITING'))}</span></div>
             <h3>${E(LGM.pick(r, '职位'))}</h3><div class="en">${E(r['职位_en'] || '')}</div><div class="stub-foot"><span>${E(r['成员'] || L('招募中', 'OPEN'))}</span><span>#${pad(i + 1)}</span></div></div>`).join('')}</div>` : ''}
       </div>` : ''}
       <div class="sec"><div class="label">CHRONICLE // ${E(L('大事记与里程碑', 'MILESTONES'))}</div>
         <div class="sec-h"><h2>${E(L('小草颂大事记', 'LGM TIMELINE'))} <em>// SINCE 2000</em></h2></div>
-        <div class="miles">${Object.keys(rows).sort((a, b) => b - a).map((y) => `<div class="mile"><div class="yr">${y}<small>${rows[y].length} ENTRIES</small></div><div class="items">${rows[y].join('')}</div></div>`).join('')}
-          <div class="mile"><div class="yr">2000<small>GENESIS</small></div><div class="items"><div class="it"><b>${E(L('小草颂在理大工程系分院成立', 'LGM founded at USM Engineering Campus'))}</b><span class="tag k">FOUNDED</span></div></div></div></div></div>
+        <div class="miles">${Object.keys(rows).sort((a, b) => b - a).map((y) => `<div class="mile"><div class="yr">${y}<small>${E(L(rows[y].length + ' 件事', rows[y].length + ' ENTRIES'))}</small></div><div class="items">${rows[y].join('')}</div></div>`).join('')}
+          <div class="mile"><div class="yr">2000<small>${E(L('创立', 'GENESIS'))}</small></div><div class="items"><div class="it"><b>${E(L('小草颂在理大工程系分院成立', 'LGM founded at USM Engineering Campus'))}</b><span class="tag k">${E(L('成立', 'FOUNDED'))}</span></div></div></div></div></div>
       ${people.length ? `<div class="sec"><div class="label">HALL OF NAMES // ${E(L('历届名册检索库', 'MEMBER ROSTER'))}</div>
         <div class="roster-tools"><input class="input" id="q" type="search" placeholder="${E(L('搜寻名字…', 'Search a name…'))}" aria-label="${E(L('搜寻名字', 'Search a name'))}">
           <div class="filters" role="group" style="margin:0"><button type="button" aria-pressed="true" data-t="">${E(L('全部', 'ALL'))}</button>${termsAll.map((x) => `<button type="button" aria-pressed="false" data-t="${E(x)}">${E(x)}</button>`).join('')}</div></div>
         <div class="roster-wrap"><table class="roster"><thead><tr><th>${E(L('届数', 'GEN'))}</th><th>${E(L('名字', 'NAME'))}</th><th>ID</th></tr></thead>
           <tbody id="roster">${people.sort((a, b) => (+b['届数'] || 0) - (+a['届数'] || 0)).map((p, i) => `<tr data-t="${E(p['届数'])}"><td class="n">#${E(p['届数'])}</td><td>${E(p['名字'])}</td><td class="mono" style="font-size:11px">LGM-${E(p['届数'])}-${pad(i + 1)}</td></tr>`).join('')}</tbody></table></div>
-        <div class="roster-foot"><span id="roster-n">${people.length} RECORDS</span><span>ARCHIVE AUTHORIZATION · LGM</span></div></div>` : ''}
+        <div class="roster-foot"><span id="roster-n">${E(L(people.length + ' 个名字', people.length + ' RECORDS'))}</span><span>${E(L('小草颂名册', 'ARCHIVE AUTHORIZATION · LGM'))}</span></div></div>` : ''}
       ${recruit()}
     </div>`;
   };
@@ -400,17 +474,17 @@
     const tc = (d.terms_conditions || []).slice().sort(LGM.byOrder);
     return `<div class="wrap">
       ${head({ issue: `ISSUE #${cur} · SPONSORSHIP DISPATCH & INDIE PATRONAGE`, tag: L('赞助征集中 · CALL FOR PATRONS', 'CALL FOR PATRONS'),
-        title: 'BECOME A <span class="hl">PATRON.</span>', zh: L('成为小草音乐赞助伙伴', ''),
+        mo: { k: `第${zhNum(cur)}届 · 招商进行中`, t: '成为赞助伙伴', v: '与小草一起 · 把原创带上舞台' }, title: 'BECOME A <span class="hl">PATRON.</span>', zh: L('成为小草音乐赞助伙伴', ''),
         intro: E(L(`小草颂自 2000 年创立，第 ${cur} 届音乐会正在寻找愿意一起把原创音乐带上舞台的伙伴。`, `Since 2000. Our ${cur}th concert is looking for partners.`)),
         side: `<div class="btns"><a class="btn y" href="${E(wa(ask()))}" target="_blank" rel="noopener">✎ ${E(L('立即洽谈赞助', 'PLEDGE NOW'))}</a>${s.sponsor_pdf_url ? `<a class="btn" href="${E(LGM.file(s.sponsor_pdf_url))}" target="_blank" rel="noopener">${E(L('下载计划书', 'PROPOSAL PDF'))}</a>` : ''}</div>` })}
       ${statCells(main)}
       <div class="sec" id="tiers"><div class="label">TIERED PASS CATALOG // ${E(L('赞助配套', 'PACKAGES'))}</div>
-        <div class="sec-h"><h2>FLAGSHIP TICKET TIERS</h2><span class="tag">${E(L('点票根洽谈', 'TAP A STUB TO ENQUIRE'))}</span></div>
+        <div class="sec-h"><h2>${E(L('选一个适合你的配套', 'PICK YOUR PACKAGE'))}</h2><span class="tag">${E(L('点票根洽谈', 'TAP A STUB TO ENQUIRE'))}</span></div>
         <div class="tiers">${packs.map((p, i) => {
           const rec = LGM.on(p['推荐']), tier = LGM.pick(p, '等级');
           const list = ben.filter((b) => String(b[p.code] || '').trim()).map((b) => { const v = String(b[p.code]).trim(); return `<li>${v === '✔' || LGM.on(v) ? '' : `<b>${E(v)}</b> `}${E(LGM.pick(b, '权益'))}</li>`; });
           return `<div class="tier ${rec ? 'rec' : ''} ${i === 0 ? 'dark' : ''}"><div class="tier-b">
-            <div class="top"><span class="tag ${rec ? 'r' : 'y'}">${rec ? E(L('推荐', 'RECOMMENDED')) : 'TIER'} ${pad(i + 1)}</span><span>STUB TYPE: ${E(String(p.code || '').toUpperCase())}</span></div>
+            <div class="top"><span class="tag ${rec ? 'r' : 'y'}">${rec ? E(L('推荐', 'RECOMMENDED')) : E(L('配套', 'TIER'))} ${MO() ? zhNum(i + 1) : pad(i + 1)}</span><span>STUB TYPE: ${E(String(p.code || '').toUpperCase())}</span></div>
             <h3>${E(tier)} ${E(L('赞助', 'Partner'))}</h3>
             <ul>${LGM.split(LGM.pick(p, '亮点')).map((x) => `<li><b>${E(x)}</b></li>`).join('')}</ul>
             ${list.length ? `<details class="fq" style="margin:10px 0 0;color:var(--ink)"><summary>${E(L(`全部 ${list.length} 项权益`, `All ${list.length} benefits`))}</summary><div><ul style="border:0;padding-left:18px">${list.join('')}</ul></div></details>` : ''}</div>
@@ -419,15 +493,15 @@
       ${ads.length || other.length ? `<div class="sec"><div class="label">BUDGET PASSES // ${E(L('预算有限也能支持', 'SMALLER BUDGETS'))}</div>
         <div class="tiers">${ads.length ? `<div><table class="adtab"><thead><tr><th>${E(L('节目册广告', 'BOOKLET AD'))}</th><th>${E(L('规格', 'SIZE'))}</th><th>RM</th></tr></thead><tbody>
           ${ads.map((r) => `<tr class="${LGM.on(r['推荐']) ? 'rec' : ''}"><td>${E(LGM.pick(r, '颜色'))}</td><td>${E(LGM.pick(r, '规格'))}${LGM.on(r['推荐']) ? ' <span class="tag r">' + E(L('推荐', 'REC')) + '</span>' : ''}</td><td>${E(r['价格'])}</td></tr>`).join('')}</tbody></table></div>` : ''}
-          <div class="grid" style="grid-template-columns:1fr 1fr">${other.map((r) => `<div class="stub"><div class="stub-top"><span class="tag c">${E(LGM.pick(r, '组别'))}</span><span class="mono" style="font-size:10px">IN-KIND</span></div>
+          <div class="grid" style="grid-template-columns:1fr 1fr">${other.map((r) => `<div class="stub"><div class="stub-top"><span class="tag c">${E(LGM.pick(r, '组别'))}</span><span class="mono" style="font-size:10px">${E(L('实物赞助', 'IN-KIND'))}</span></div>
             <h3>${E(LGM.pick(r, '名称'))}</h3><div class="en">${E(LGM.pick(r, '条件'))}</div><ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.7">${LGM.split(LGM.pick(r, '权益')).map((x) => `<li>${E(x)}</li>`).join('')}</ul></div>`).join('')}</div></div></div>` : ''}
-      <div class="sec"><div class="label">HALL OF MERIT // ${E(L('历届支持伙伴', 'PAST PATRONS'))}</div><div class="sec-h"><h2>PATRONS & BRAND ALLIES</h2></div>${allies()}</div>
+      <div class="sec"><div class="label">HALL OF MERIT // ${E(L('历届支持伙伴', 'PAST PATRONS'))}</div><div class="sec-h"><h2>${E(L('谢谢一路相挺的你们', 'PATRONS & BRAND ALLIES'))}</h2></div>${allies()}</div>
       </div>
       <div class="stage-band hidden" id="donate"></div>
       <div class="wrap">
-      <div class="sec slip"><div class="slip-top"><span>DISPATCH TRANSMISSION DOCK // ${E(L('赞助联络单', 'PATRONAGE SLIP'))}</span><span>STATUS: ACTIVE</span></div>
-        <div class="slip-body"><div><span class="tag y">FORM SERIAL #LGM-SPON-${E(cur)}</span>
-          <h2>PLEDGE YOUR PATRONAGE</h2><p>${E(L('WhatsApp 我们，告诉我们你的品牌和想要的配套，赞助组 24 小时内回复。', 'WhatsApp us with your brand and the package you like; we reply within 24 hours.'))}</p>
+      <div class="sec slip"><div class="slip-top"><span>${E(L('赞助联络单', 'DISPATCH TRANSMISSION DOCK // PATRONAGE SLIP'))}</span><span>${E(L('随时联络', 'STATUS: ACTIVE'))}</span></div>
+        <div class="slip-body"><div><span class="tag y">${E(L(`第 ${cur} 届赞助`, `FORM SERIAL #LGM-SPON-${cur}`))}</span>
+          <h2>${E(L('联络赞助组', 'PLEDGE YOUR PATRONAGE'))}</h2><p>${E(L('WhatsApp 我们，告诉我们你的品牌和想要的配套，赞助组 24 小时内回复。', 'WhatsApp us with your brand and the package you like; we reply within 24 hours.'))}</p>
           <div class="btns" style="margin-top:14px"><a class="btn r" href="${E(wa(ask()))}" target="_blank" rel="noopener">▶ ${E(L('WhatsApp 赞助组', 'WHATSAPP US'))}</a></div>
           <div class="note">${E(L('确认后请准备：高清 logo（PNG / AI）、品牌简介、想宣传的资讯或影片。', 'After confirming: hi-res logo, brand intro and any promo material.'))}</div></div>
           <dl>${[[L('联络人', 'CONTACT'), LGM.setting(d, 'sponsor_contact_name')], ['WHATSAPP', waNum ? '+' + waNum : ''], ['EMAIL', s.sponsor_email || s.email], [L('音乐会', 'CONCERT'), LGM.setting(d, 'concert_title') ? `《${LGM.setting(d, 'concert_title')}》` : ''], [L('日期', 'DATE'), ymd(parseDT(s.concert_datetime))], [L('地点', 'VENUE'), LGM.setting(d, 'venue')]]
@@ -447,10 +521,10 @@
         <p style="margin-top:14px">${E(LGM.setting(d, 'about') || '')}</p></div>
         <div class="stage-pass"><span class="tape"></span>${LGM.imgTag(s.hero_photo || t['团照'] || 'photos/hero-group.jpg', 'LGM', '')}<span class="sp">STAGE PASS</span>
           <div class="cap"><span>LGM ${E(cur)}TH · LIVE TAPE</span><span>REC ●</span></div></div></div>
-      <div class="sec"><div class="label">CORE IDEAS // STUB ARCHIVE</div>
+      <div class="sec"><div class="label">${E(L('核心理念', 'CORE IDEAS'))}</div>
         <div class="tiers">
-          <div class="idea"><div class="idea-top"><span class="tag r">STUB #01</span><span class="mono" style="font-size:10px;font-weight:700">MISSION</span></div><h3>${E(L('使命', 'Mission'))}</h3><p>${E(LGM.setting(d, 'mission') || '')}</p><div class="idea-foot"><span>AUTH: LGM-${E(cur)}</span><span>ORIGINAL MUSIC FIRST</span></div></div>
-          <div class="idea"><div class="idea-top"><span class="tag c">STUB #02</span><span class="mono" style="font-size:10px;font-weight:700">VISION</span></div><h3>${E(L('愿景', 'Vision'))}</h3><ul>${LGM.split(LGM.setting(d, 'vision')).map((x) => `<li>${E(x)}</li>`).join('')}</ul><div class="idea-foot"><span>1-ON-1 GUILD</span><span>MENTOR SYSTEM</span></div></div>
+          <div class="idea"><div class="idea-top"><span class="tag r">${E(L('其一', 'STUB #01'))}</span><span class="mono" style="font-size:10px;font-weight:700">MISSION</span></div><h3>${E(L('使命', 'Mission'))}</h3><p>${E(LGM.setting(d, 'mission') || '')}</p><div class="idea-foot"><span>AUTH: LGM-${E(cur)}</span><span>ORIGINAL MUSIC FIRST</span></div></div>
+          <div class="idea"><div class="idea-top"><span class="tag c">${E(L('其二', 'STUB #02'))}</span><span class="mono" style="font-size:10px;font-weight:700">VISION</span></div><h3>${E(L('愿景', 'Vision'))}</h3><ul>${LGM.split(LGM.setting(d, 'vision')).map((x) => `<li>${E(x)}</li>`).join('')}</ul><div class="idea-foot"><span>1-ON-1 GUILD</span><span>MENTOR SYSTEM</span></div></div>
         </div></div>
       ${origin ? `<div class="sec"><div class="label">LINER NOTES // ${E(L('梦开始的地方', 'WHERE IT BEGAN'))}</div>
         <div class="slip"><div class="slip-top"><span>FIELD NOTE NO. 2000-GENESIS</span><span>ISSUE #${E(cur)}</span></div>
@@ -489,7 +563,7 @@
       <div class="issue"><span>ARCHIVE VAULT // GENERATION #${E(n)}</span><span>${E(t['学年'] || '')}</span></div>
       <div class="filters" role="navigation" aria-label="${E(L('届数', 'Generation'))}"><span class="mono">GEN:</span>${terms.map((x) => `<a href="term.html?t=${encodeURIComponent(x['届数'])}" style="border:1.5px solid var(--ink);padding:4px 10px;font-weight:700;font-size:12.5px;text-decoration:none;${x === t ? 'background:var(--yellow)' : 'background:#fff'}" ${x === t ? 'aria-current="page"' : ''}>${E(x['届数'])}</a>`).join('')}</div>
       <div class="gig ${poster ? 'has-poster' : ''}">
-        <div class="gig-side"><span class="v">LITTLEGRAS ${E(n)}TH</span><span class="n">${E(n)}<br>GEN</span><span class="mono" style="font-size:10px;writing-mode:vertical-rl;transform:rotate(180deg)">${E(t['学年'] || '')}</span></div>
+        <div class="gig-side"><span class="v">${MO() ? '第' + zhNum(n) + '届' : 'LITTLEGRAS ' + E(n) + 'TH'}</span><span class="n">${E(n)}<br>GEN</span><span class="mono" style="font-size:10px;writing-mode:vertical-rl;transform:rotate(180deg)">${E(t['学年'] || '')}</span></div>
         <div class="gig-body">
           <div class="tags"><span class="tag k">${E(LGM.termName(n))}</span>${isCur ? `<span class="tag r">● ${E(L('本届', 'CURRENT'))}</span>` : `<span class="tag y">ARCHIVED</span>`}</div>
           <div class="gig-k">★ ${E(n)}TH ANNUAL ORIGINAL MUSIC SHOWCASE</div>
@@ -564,11 +638,30 @@
     }));
   }
 
+  // 墨韵：英文小标只留中文那半；标题中英对调（中文大、英文小）
+  function polish() {
+    if (!MO()) return;
+    app.querySelectorAll('.label').forEach((el) => {
+      const parts = el.textContent.split('//').map((x) => x.trim()).filter(Boolean);
+      const z = parts.find((x) => CJK.test(x));
+      if (parts.length > 1 && z) el.textContent = z;
+    });
+    app.querySelectorAll('.sec-h h2').forEach((h) => {
+      const em = h.querySelector('em'); if (!em) return;
+      const z = em.textContent.replace(/^\s*\/\/\s*/, '').trim();
+      const en = h.textContent.replace(em.textContent, '').trim();
+      if (CJK.test(z) && !CJK.test(en)) { h.textContent = z; const sm = document.createElement('em'); sm.textContent = en; h.appendChild(sm); }
+    });
+  }
   function render() {
     timers.forEach(clearInterval); timers = [];
     document.documentElement.lang = LGM.lang === 'en' ? 'en' : 'zh-Hans';
+    const th = document.getElementById('theme');
+    if (th) { const want = MO() ? 'moyun' : 'campus'; if (!th.href.includes(want + '.css')) th.href = th.href.replace(/(moyun|campus)\.css/, want + '.css'); }
+    document.documentElement.dataset.theme = MO() ? 'moyun' : 'campus';
     chrome();
     app.innerHTML = (P[page] || P.index)();
+    polish();
     startCountdown();
     wire();
     runAllies();

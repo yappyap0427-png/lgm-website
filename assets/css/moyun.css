@@ -157,3 +157,124 @@ a.it:hover,.roster tr:hover td{background:#F3E3BE}
 /* 宋体比较宽：长英文字要能断行，格子不被撑破 */
 .slip-body>div,.head>div,.tier-b,.gig-body{min-width:0}
 h1,h2,h3{overflow-wrap:anywhere}
+
+/* ================= 墨韵 v2：去掉 Stitch 痕迹 ================= */
+.issue,.bar,.gig-k,.tier-s .mono,.tier-b .top>span:not(.tag),.gig-stub .foot,.gig-stub>.mono{display:none!important}
+.label{font-family:var(--sans);font-size:14px;letter-spacing:.2em;font-weight:700;color:var(--coral)}
+.sec-h h2{font-size:clamp(28px,3.6vw,42px)}
+.sec-h h2 em{display:block;margin:6px 0 0;font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--muted);font-weight:700;text-transform:uppercase}
+.mo-note{font-family:var(--brush);font-size:20px;color:var(--muted)}
+
+/* 顶栏：只有 logo + 毛笔名 + 导览 */
+.hdr{border-bottom:1px solid rgba(26,23,20,.35);box-shadow:0 1px 0 rgba(255,255,255,.5)}
+.hdr .wrap{min-height:74px}
+.brand b{font-size:30px;letter-spacing:.08em;line-height:1}
+.brand small{font-family:var(--sans);font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:.04em}
+.nav{gap:2px}
+.nav a{font-size:15.5px;padding:8px 13px;border:0;border-radius:2px;letter-spacing:.08em}
+.nav a:hover{background:rgba(195,39,27,.08)}
+.lang{border:1.5px solid var(--ink);font-family:var(--mono)}
+.join{font-family:var(--sans);font-size:14px;padding:9px 16px;letter-spacing:.1em}
+
+/* 页首（各页） */
+.mo-head{display:grid;grid-template-columns:1fr auto;gap:30px;align-items:center;padding:44px 0 26px;border-bottom:1px solid rgba(26,23,20,.4);margin-bottom:34px}
+.mo-head h1{font-family:var(--sans);font-weight:900;font-size:clamp(48px,7vw,96px);line-height:1.05;margin:12px 0 16px;letter-spacing:.04em}
+.mo-head p{max-width:640px;font-size:16px;line-height:1.9;margin:0 0 18px}
+.mo-head-v{position:relative;display:flex;align-items:flex-start;gap:14px;padding-right:10px}
+.mo-head-v .v{writing-mode:vertical-rl;font-family:var(--brush);font-size:clamp(26px,3vw,38px);line-height:1.25;letter-spacing:.12em;max-height:330px}
+.mo-head-v .mo-seal{position:static;flex:none;transform:rotate(-5deg)}
+@media (max-width:640px){.mo-head{grid-template-columns:1fr auto;gap:10px;padding-top:26px}.mo-head-v .v{font-size:22px;max-height:220px}.mo-head-v .mo-seal{display:none}.mo-head h1{font-size:44px}}
+
+/* 本届演出：竖排古籍式 */
+.mo-gig{display:grid;grid-template-columns:auto 1fr auto;background:var(--sheet);border:1.5px solid var(--ink);box-shadow:5px 6px 0 rgba(26,23,20,.85);position:relative}
+.mo-gig::before{content:'';position:absolute;inset:7px;border:1px solid rgba(195,39,27,.45);pointer-events:none}
+.mo-gig-v{display:flex;gap:6px;padding:26px 22px;border-right:1px solid rgba(195,39,27,.45);writing-mode:vertical-rl;max-height:440px}
+.mo-gig-v .a{font-family:var(--sans);font-weight:700;font-size:16px;letter-spacing:.3em;color:var(--coral)}
+.mo-gig-v .b{font-family:var(--sans);font-weight:900;font-size:clamp(34px,4vw,50px);letter-spacing:.06em;line-height:1.1}
+.mo-gig-body{padding:28px 30px;min-width:0;position:relative}
+.mo-rows{margin:16px 0 18px;display:grid;gap:0}
+.mo-rows div{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:10px 0;border-bottom:1px dashed rgba(26,23,20,.4)}
+.mo-rows dt{font-family:var(--brush);font-size:19px;color:var(--coral)}
+.mo-rows dd{margin:0;font-weight:700;font-size:16.5px;line-height:1.5}
+.mo-gig .cd div{border:0;border-radius:2px}
+.mo-gig-date{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:26px 30px;border-left:1px solid rgba(195,39,27,.45);background:var(--card);text-align:center;min-width:170px}
+.mo-gig-date .m{font-family:var(--brush);font-size:28px;color:var(--coral)}
+.mo-gig-date b{font-family:var(--sans);font-weight:900;font-size:86px;line-height:1}
+.mo-gig-date .y{font-family:var(--sans);font-size:14px;letter-spacing:.3em;color:var(--muted)}
+.mo-gig-date .mo-seal{position:static;margin-top:16px;transform:rotate(4deg)}
+@media (max-width:820px){
+  .mo-gig{grid-template-columns:auto 1fr}
+  .mo-gig-v{padding:20px 12px;max-height:none}
+  .mo-gig-v .b{font-size:32px}
+  .mo-gig-body{padding:20px 18px}
+  .mo-gig-date{grid-column:1/-1;flex-direction:row;gap:14px;border-left:0;border-top:1px solid rgba(195,39,27,.45);padding:14px;min-width:0}
+  .mo-gig-date b{font-size:48px}.mo-gig-date .mo-seal{margin:0}
+}
+
+/* 数据：中文数字 */
+.mo-stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.mo-stats>div{padding:22px 20px 18px;border-right:1px solid rgba(26,23,20,.35);display:flex;flex-direction:column;gap:6px}
+.mo-stats>div:last-child{border-right:0}
+.mo-stats b{font-family:var(--sans);font-weight:900;font-size:clamp(30px,3.6vw,46px);line-height:1.1;letter-spacing:.04em}
+.mo-stats>div:nth-child(2) b{color:var(--coral)}
+.mo-stats span{font-weight:700;font-size:15px}
+.mo-stats small{font-family:var(--mono);font-size:11px;color:var(--muted);font-weight:700}
+@media (max-width:720px){.mo-stats{grid-template-columns:1fr 1fr}.mo-stats>div:nth-child(2){border-right:0}.mo-stats>div:nth-child(-n+2){border-bottom:1px solid rgba(26,23,20,.35)}}
+
+/* 现场留影：卷轴 */
+.mo-scroll{position:relative;padding:0 18px;margin:0 -4px}
+.mo-scroll::before,.mo-scroll::after{content:'';position:absolute;top:-10px;bottom:-10px;width:18px;border-radius:9px;background:linear-gradient(90deg,#3b2414,#7a4b2a 45%,#3b2414);box-shadow:0 6px 10px -4px rgba(0,0,0,.5);z-index:2}
+.mo-scroll::before{left:0}.mo-scroll::after{right:0}
+.mo-scroll-in{display:flex;gap:22px;overflow-x:auto;padding:26px 28px 22px;background:#F3EAD3;border-top:6px solid #9a7a4e;border-bottom:6px solid #9a7a4e;scrollbar-width:thin;scroll-snap-type:x proximity}
+.mo-pic{flex:none;width:230px;background:#FFFDF7;padding:10px 10px 12px;text-decoration:none;color:var(--ink);box-shadow:0 8px 16px -10px rgba(26,23,20,.6);scroll-snap-align:start;transition:transform .2s}
+.mo-pic:nth-child(odd){transform:rotate(-1.2deg)}.mo-pic:nth-child(even){transform:rotate(1deg)}
+.mo-pic:hover{transform:rotate(0) translateY(-4px)}
+.mo-pic img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.mo-pic .cap{display:block;font-family:var(--brush);font-size:21px;margin-top:8px;line-height:1.25}
+.mo-pic small{font-family:var(--mono);font-size:11px;color:var(--muted);font-weight:700}
+
+/* 精选：曲谱纸 */
+.mo-score{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center}
+.mo-score .cover{position:relative;aspect-ratio:16/10;background:#FBF7EE;box-shadow:0 14px 26px -14px rgba(26,23,20,.6);transform:rotate(-1deg)}
+.mo-score.is-playing .cover{transform:none;background:#000}
+.mo-score-paper{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:26px 30px;background-image:repeating-linear-gradient(transparent 0 33px,rgba(47,93,98,.16) 33px 34px)}
+.mo-score-paper .jp{font-family:var(--mono);font-size:clamp(11px,1.3vw,15px);letter-spacing:.18em;color:rgba(26,23,20,.55);white-space:nowrap;overflow:hidden}
+.mo-score-paper .t{font-family:var(--cao);font-size:clamp(72px,10vw,130px);line-height:1;text-align:center;color:var(--ink)}
+.mo-score-paper .mo-seal{position:absolute;right:22px;bottom:20px}
+.mo-score-info h2{font-family:var(--sans);font-weight:900;font-size:clamp(34px,4.4vw,54px);margin:10px 0 2px}
+.mo-score-info .en{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--muted);margin-bottom:14px}
+.mo-score-info .tags{display:flex;gap:6px;flex-wrap:wrap}
+.mo-score .credits{border-top:1.5px solid var(--ink)}
+.mo-score .credits dt{font-family:var(--brush);font-size:18px;font-weight:400;color:var(--coral)}
+@media (max-width:820px){.mo-score{grid-template-columns:1fr}}
+
+/* 活动卡：右上角直排朱红日期签 */
+.stub{position:relative}
+.stub img.cover+.stub-top .tag.y{position:absolute;top:0;right:12px;writing-mode:vertical-rl;background:var(--coral);color:var(--paper);border:0;padding:10px 5px 14px;font-family:var(--mono);letter-spacing:.06em;clip-path:polygon(0 0,100% 0,100% 100%,50% 92%,0 100%)}
+.stub h3{font-weight:900}
+.trk .stub-top .tag{font-family:var(--sans)}
+
+/* 票卡、通行证：不用条码 */
+.tier-s{justify-content:center}
+.tier-s .price{font-family:var(--sans);font-weight:900;font-size:30px}
+.pass .no{font-family:var(--sans);opacity:.18}
+
+/* 页尾：墨底大字 */
+.mo-ftr{margin-top:80px;padding-top:44px}
+.mo-ftr-top{display:flex;align-items:center;gap:30px;flex-wrap:wrap;border-bottom:1px solid rgba(239,230,210,.2);padding-bottom:26px}
+.mo-ftr .cao{font-family:var(--cao);font-size:clamp(84px,12vw,150px);line-height:1;color:var(--paper)}
+.mo-ftr .q{font-family:var(--brush);font-size:clamp(22px,2.6vw,30px);line-height:1.5;margin:0;color:#e9dcc0;flex:1}
+.mo-ftr .mo-seal{position:static;width:76px;height:76px;font-size:24px}
+.mo-ftr h4{font-family:var(--sans);font-size:15px;letter-spacing:.3em;color:#E6D3A3}
+.mo-ftr p a{color:#eee}
+.mo-ftr .soc a{border-color:rgba(239,230,210,.5);font-family:var(--sans)}
+.mo-ftr .ftr-bot{font-family:var(--sans);font-size:12px}
+.mo-ftr .ftr-bot span:last-child{color:#E6D3A3}
+.mo-gig-v{max-height:none;align-items:flex-start}
+.mo-gig-v span{white-space:nowrap}
+.mo-gig-v .b{font-size:clamp(30px,3.4vw,44px)}
+.slip-top{font-family:var(--sans);font-size:13px;letter-spacing:.12em}
+.mo-gig-v{flex-direction:column;gap:10px}
+.pass .foot,.idea-foot,.idea-top .mono,.stage-pass .cap,.stage-pass .sp,.roster td.mono,.feat-top{display:none!important}
+.mo-stats b{font-size:clamp(26px,3vw,40px)}
+.crew-note blockquote{font-family:var(--brush);font-weight:400;font-size:24px}
