@@ -89,7 +89,7 @@
           <button class="lang" type="button" aria-label="切换语言 / Switch language">${mo ? 'EN' : '中文'}</button>
           <a class="join" href="${E(joinU || 'about.html')}" ${joinU ? 'target="_blank" rel="noopener"' : ''}>${mo ? '加入我们' : 'JOIN US ✺'}</a>
         </div></header>`
-      + (mo ? '' : ticker(['ORIGINAL MUSIC', 'CAMPUS BAND CLUB', `${cur} CONCERTS & COUNTING`, 'JOIN THE JAM', 'SINCE 2000'], 'lime', '✺'));
+;
     document.querySelector('.lang').addEventListener('click', () => LGM.toggleLang());
     const soc = [['Instagram', s.instagram], ['Facebook', s.facebook], ['YouTube', s.youtube]].filter(([, u]) => u).map(([n, u]) => `<a href="${E(u)}" target="_blank" rel="noopener">${n}</a>`).join('');
     const mail = s.email ? `<p class="mono" style="font-size:12px">✉ <a href="mailto:${E(s.email)}">${E(s.email)}</a></p>` : '';
@@ -180,6 +180,8 @@
   function startCountdown() {
     const box = document.getElementById('cd');
     if (box) timers.push(LGM.countdown(box, s.concert_datetime));
+    const cc = document.getElementById('cp-cd'); const t = parseDT(s.concert_datetime);
+    if (cc && t) { const n = Math.ceil((t - new Date()) / 864e5); cc.textContent = n > 0 ? `in ${n} days` : 'happening now'; }
   }
 
   /* ---------- 季程：常年活动 ---------- */
@@ -347,10 +349,117 @@
       </div></section>`;
   }
 
+  /* ================= 英文版（Campus）专用 ================= */
+  const thumb = (id) => id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : '';
+  const songMeta = (r) => {
+    const id = LGM.ytId(r['youtube']);
+    return { id, from: Math.max(0, parseInt(r['试听开始'], 10) || 60), len: Math.min(90, parseInt(r['试听秒数'], 10) || 30), award: LGM.pick(r, '获奖'), sub: [r['英文名'], r['拼音']].filter((x) => x && x.trim().toLowerCase() !== String(r['歌名']).trim().toLowerCase())[0] || '' };
+  };
+  const playBtn = (m, title, cls = 'btn y sm') => m.id ? `<button type="button" class="${cls} listen" data-id="${m.id}" data-from="${m.from}" data-len="${m.len}" aria-label="Play ${E(title)}"><span aria-hidden="true">▶</span><span class="lbl">Play</span></button>` : '';
+  const cpH = (kicker, title, note) => `<div class="cp-h"><span class="cp-kick">${E(kicker)}</span><h2>${title}</h2>${note ? `<p class="cp-note">${E(note)}</p>` : ''}</div>`;
+
+  function cpSongCard(r, i) {
+    const m = songMeta(r);
+    return `<article class="cp-song sleeve c${i % 3}">
+      <div class="cover">${m.id ? `<img src="${thumb(m.id)}" alt="" loading="lazy">` : `<div class="cp-noimg">♪</div>`}</div>
+      <div class="cp-song-b"><span class="cp-trk">TRACK ${pad(i + 1)} · ORIGINAL${r['年份'] ? ' · ' + E(r['年份']) : ''}</span>
+        <h3 lang="zh">${E(r['歌名'])}</h3>${m.sub ? `<div class="cp-sub">${E(m.sub)}</div>` : ''}
+        ${m.award ? `<div class="cp-award">🏆 ${E(m.award)}</div>` : ''}
+        <div class="cp-acts">${playBtn(m, r['歌名'], 'cp-play')}${m.id ? `<a href="https://www.youtube.com/watch?v=${m.id}" target="_blank" rel="noopener">Full song ↗</a>` : ''}</div></div>
+    </article>`;
+  }
+
+  function cpIndex() {
+    const feat = songs.filter((r) => LGM.on(r['精选']));
+    const pick3 = [...feat, ...songs.filter((r) => !feat.includes(r) && LGM.pick(r, '获奖') && r['youtube'])].slice(0, 3);
+    const t = parseDT(s.concert_datetime);
+    const title = LGM.setting(d, 'concert_title');
+    const recent = LGM.sortEvents(LGM.live(d.events)).filter((r) => r['日期'] && r['类型'] !== '年度音乐会').slice(0, 3);
+    const mon = (x) => ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][x.getMonth()];
+    const raw = String(s.donation_progress || '').replace('%', '').trim();
+    const jU = s.join_form_url || s.instagram;
+    const st = stat('首页').slice(0, 4);
+    const gigRow = (dd, mm, h, sub, btn, cls) => `<div class="cp-gig ${cls || ''}"><div class="cp-date"><b>${dd}</b><span>${mm}</span></div><div class="cp-gig-t"><h3>${h}</h3><p>${sub}</p></div>${btn}</div>`;
+    return `${campusHero()}
+      ${ticker(['ORIGINAL MUSIC', 'CAMPUS BAND CLUB', `${cur} CONCERTS & COUNTING`, 'JOIN THE JAM', 'SINCE 2000'], 'lime', '✺')}
+      <div class="wrap">
+      <section class="cp-sec">
+        <div class="cp-h row"><div><span class="cp-kick">100% written by members</span><h2>OUR<br>ORIGINALS</h2></div><p class="cp-scrawl">written in the practice room,<br>not in a studio ✎</p></div>
+        <div class="cp-songs">${pick3.map(cpSongCard).join('')}</div>
+        <p class="cp-more"><a class="btn" href="music.html">All ${songs.length} songs →</a></p>
+      </section>
+      </div>
+      ${st.length ? `<section class="cp-stats"><div class="wrap">${st.map((r) => `<div><b>${E(r['数字'])}<sup>${E(r['后缀'] || '')}</sup></b><span>${E(LGM.pick(r, '名称'))}</span></div>`).join('')}</div></section>` : ''}
+      <div class="wrap">
+      <section class="cp-sec cp-join">
+        <div class="cp-join-t"><h2>PLAY.<br>WRITE.<br>PERFORM.</h2>
+          <p class="cp-scrawl blue">no instrument? no problem ✌</p>
+          <ol>
+            <li><span>01</span>Write & arrange songs with your friends</li>
+            <li><span>02</span>Get on stage at the ${E(cur)}th annual concert</li>
+            <li><span>03</span>Not a musician? Publicity, design & stage crew need you too</li>
+          </ol>
+          ${jU ? `<a class="btn c" href="${E(jU)}" target="_blank" rel="noopener">${s.join_form_url ? 'Sign up to join' : 'DM us on Instagram'} →</a>` : ''}</div>
+        <div class="cp-join-p"><figure class="p1">${LGM.imgTag('photos/26-bonding-2.jpg', 'Club bonding day', '')}</figure><figure class="p2">${LGM.imgTag('photos/26-musicians.jpg', 'Our musicians', '')}</figure><span class="cp-scrawl orange">the fam ♥</span></div>
+      </section>
+      </div>
+      <section class="cp-gigs"><div class="wrap">
+        <h2>GIGS</h2>
+        <div class="cp-gig-list">
+          ${t ? gigRow(pad(t.getDate()), mon(t) + ' ' + t.getFullYear(), `${E(cur)}th Annual Concert${s.concert_title_en || title ? ` — ${E(s.concert_title_en || title)}` : ''}`, `${E(LGM.setting(d, 'venue') || '')}${hm(t) ? ' · ' + hm(t) : ''} · <b id="cp-cd"></b>`, `<a class="btn y" href="partners.html">Sponsor this show →</a>`, 'next') : ''}
+          ${recent.map((r) => { const x = parseDT(r['日期']); return gigRow(x ? pad(x.getDate()) : '—', x ? mon(x) + ' ' + x.getFullYear() : '', E(LGM.pick(r, '名称')), E(r['地点'] || LGM.pick(r, '简介') || ''), r['连结'] ? `<a class="btn sm" href="${E(r['连结'])}" target="_blank" rel="noopener">Recap ↗</a>` : `<span class="cp-past">past</span>`); }).join('')}
+        </div>
+        <p class="cp-more"><a class="btn" href="events.html">All events →</a></p>
+        ${raw !== '' && num(raw) < 100 ? `<a class="cp-fund" href="partners.html#donate"><span>Help fund the ${E(cur)}th concert</span><i><b style="width:${num(raw)}%"></b></i><span>${Math.round(num(raw))}% raised →</span></a>` : ''}
+      </div></section>
+      <div class="wrap">
+      <section class="cp-sec"><div class="cp-h"><span class="cp-kick">thank you for backing student music</span><h2>OUR PATRONS</h2></div>${allies()}
+        <p class="cp-more"><a class="btn r" href="partners.html">Become a patron →</a></p></section>
+      </div>`;
+  }
+
+  function cpMusic() {
+    const feat = songs.find((r) => LGM.on(r['精选'])) || songs[0];
+    const years = [...new Set(songs.map((r) => r['年份']).filter(Boolean))].sort((a, b) => b - a);
+    const awards = songs.filter((r) => LGM.pick(r, '获奖')).length;
+    const terms = (d.terms || []).filter((t) => t['播放清单']);
+    const fm = feat ? songMeta(feat) : null;
+    const row = (r, i) => { const m = songMeta(r); return `<div class="cp-row trk sleeve${i >= 30 ? ' extra hidden' : ''}" data-year="${E(r['年份'] || '')}" data-award="${m.award ? 1 : 0}">
+        <span class="n">${pad(i + 1)}</span>${m.id ? playBtn(m, r['歌名'], 'cp-play sm') : '<span class="cp-play sm off">♪</span>'}
+        <div class="t"><b lang="zh">${E(r['歌名'])}</b>${m.sub ? `<small>${E(m.sub)}</small>` : ''}</div>
+        <span class="y">${E(r['年份'] || '')}</span>
+        <span class="a">${m.award ? `<em>${E(m.award)}</em>` : ''}</span>
+        ${m.id ? `<a class="yt" href="https://www.youtube.com/watch?v=${m.id}" target="_blank" rel="noopener" aria-label="YouTube">↗</a>` : '<span></span>'}
+        <div class="cover"></div></div>`; };
+    return `<section class="cp-band pink"><div class="wrap cp-band-in">
+        <div><span class="cp-pill">THE LGM SONGBOOK</span><h1>OUR<br>SONGS.</h1><p>Written, arranged and performed by engineering students — every single one an original, since 2000.</p></div>
+        <div class="cp-band-st"><span class="cp-st-b lime"><b>${songs.length}</b>originals</span><span class="cp-st-b white"><b>${awards}</b>award-winning</span><span class="cp-st-b orange"><b>${years.length}</b>years on record</span></div>
+      </div></section>
+      <div class="wrap">
+      ${feat ? `<section class="cp-sec"><div class="cp-feat sleeve">
+          <div class="cover">${fm.id ? `<img src="${thumb(fm.id)}" alt="">` : ''}</div>
+          <div class="cp-feat-b"><span class="cp-kick">Featured track</span><h2 lang="zh">《${E(feat['歌名'])}》</h2>${fm.sub ? `<div class="cp-sub">${E(fm.sub)}</div>` : ''}
+            ${fm.award ? `<div class="cp-award">🏆 ${E(fm.award)}</div>` : ''}
+            <dl class="cp-cred">${[['Lyrics', '作词'], ['Music', '作曲'], ['Arrangement', '编曲']].filter(([, k]) => feat[k]).map(([en, k]) => `<div><dt>${en}</dt><dd>${E(feat[k])}</dd></div>`).join('')}</dl>
+            <div class="cp-acts">${playBtn(fm, feat['歌名'], 'cp-play')}${fm.id ? `<a href="https://www.youtube.com/watch?v=${fm.id}" target="_blank" rel="noopener">Full song on YouTube ↗</a>` : ''}</div></div>
+        </div></section>` : ''}
+      <section class="cp-sec">
+        <div class="cp-tools"><input class="input" id="song-q" type="search" placeholder="Search a title, lyricist or composer…" aria-label="Search songs">
+          <div class="filters" role="group"><button type="button" aria-pressed="true" data-y="">All (${songs.length})</button><button type="button" aria-pressed="false" data-y="award">🏆 Awards</button>${years.slice(0, 8).map((y) => `<button type="button" aria-pressed="false" data-y="${E(y)}">${E(y)}</button>`).join('')}</div></div>
+        <div class="cp-list" id="tracks"><div class="cp-list-h"><span>#</span><span></span><span>Title</span><span>Year</span><span>Honours</span><span></span></div>${songs.map(row).join('')}</div>
+        ${songs.length > 30 ? `<div class="more"><button type="button" class="btn y" id="more">Show all ${songs.length} ↓</button></div>` : ''}
+      </section>
+      ${terms.length ? `<section class="cp-sec">${cpH('full concerts, start to finish', 'LIVE RECORDINGS')}
+        <div class="cp-tapes">${terms.map((t, k) => `<a class="cp-tape c${k % 3}" href="${E(t['播放清单'])}" target="_blank" rel="noopener"><span>No.${E(t['届数'])} · ${E(t['学年'] || '')}</span><b lang="zh">《${E(LGM.pick(t, '主题'))}》</b><i>▶ Playlist</i></a>`).join('')}</div></section>` : ''}
+      ${s.youtube ? `<a class="cp-cta" href="${E(s.youtube)}" target="_blank" rel="noopener"><span>Hear every LGM original on YouTube</span><b>Subscribe ↗</b></a>` : ''}
+      </div>`;
+  }
+
   /* ================= 各页 ================= */
   const P = {};
 
   P.index = () => {
+    if (!MO()) return cpIndex();
     const ev = LGM.sortEvents(LGM.live(d.events)).reverse();
     const feat = songs.filter((r) => LGM.on(r['精选']));
     const raw = String(s.donation_progress || '').replace('%', '').trim();
@@ -392,6 +501,7 @@
   };
 
   P.music = () => {
+    if (!MO()) return cpMusic();
     const feat = songs.filter((r) => LGM.on(r['精选']));
     const years = [...new Set(songs.map((r) => r['年份']).filter(Boolean))].sort((a, b) => b - a);
     const terms = (d.terms || []).filter((t) => t['播放清单']);
