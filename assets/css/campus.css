@@ -152,3 +152,7 @@ h3,.stub h3,.pass h3,.tier-b h3{font-family:var(--display);font-weight:700;lette
 /* 手机导览 */
 .tabbar a.on{background:var(--lime)!important}
 .gig-side .n{color:var(--ink)}
+/* Unbounded 很宽：每行不断开，字级跟着栏宽走 */
+.cp-txt h1{font-size:clamp(40px,5.6vw,84px);white-space:nowrap}
+@media (max-width:860px){.cp-txt h1{font-size:clamp(38px,11.5vw,72px)}}
+.cp-txt{min-width:0}
