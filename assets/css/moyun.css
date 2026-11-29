@@ -361,3 +361,7 @@ h1,h2,h3{overflow-wrap:anywhere}
 .mo-hero-gig .label{margin-bottom:10px}
 .mo-hero .mo-row{grid-template-columns:1fr}
 @media (max-width:640px){.mo-gig .cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.mo-gig .cd div{min-width:0;padding-left:2px;padding-right:2px}.mo-gig .cd b{font-size:22px}}
+/* 方案 A：标题 → 票 → 听我们的歌 */
+.mo-hero .mo-row{gap:18px;margin-top:26px}
+.mo-hero-gig .label{display:none}
+.mo-more{margin-top:4px}

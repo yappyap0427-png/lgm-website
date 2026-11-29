@@ -323,11 +323,8 @@
           ${en ? `<div class="mo-en">${E(String(en).toUpperCase())}</div>` : ''}
         </div>
         <div class="mo-row">
-          <div class="mo-info">
-            ${t || venue ? `<p class="mo-when">${t ? E(ymd(t) + wk(t)) + (hm(t) ? ' · ' + E(hm(t)) : '') : ''}<br>${E(venue || '')}<small>USM ENGINEERING CAMPUS · NIBONG TEBAL</small></p>` : ''}
-            <div class="btns"><a class="btn k" href="partners.html">${E(L('成为赞助伙伴', 'BECOME A PATRON'))} →</a><a class="btn" href="music.html">${E(L('听我们的歌', 'HEAR OUR MUSIC'))}</a></div>
-          </div>
           <div class="mo-hero-gig">${moGig()}</div>
+          <div class="btns mo-more"><a class="btn" href="music.html">${E(L('听我们的歌', 'HEAR OUR MUSIC'))} →</a></div>
         </div>
         <div class="mo-cao"><span class="mo-motto" aria-hidden="true">力量虽小 · 也朝音乐梦生长</span><span class="cao" aria-label="小草颂">小草颂</span><span class="mo-seal" aria-hidden="true">小草<br>颂印</span></div>
         <span class="mo-ink"></span>
