@@ -160,9 +160,8 @@
     const venue = LGM.setting(d, 'venue');
     const phase = s.phase || '招商期';
     const status = phase === '宣传期' ? '售票中' : phase === '回顾期' ? '已落幕' : '招商进行中';
-    const rows = [['日期', t ? `${zhDig(t.getFullYear())}年${zhNum(t.getMonth() + 1)}月${zhNum(t.getDate())}日${wk(t)}` : LGM.month(s.concert_month)], ['时间', hm(t)], ['地点', venue], ['席次', s.audience_target ? s.audience_target + ' 席' : ''], ['票价', s.ticket_price]].filter(([, v]) => v);
-    return `<div class="label">本届演出</div>
-      <div class="mo-gig">
+    const rows = [['日期', t ? '' : LGM.month(s.concert_month)], ['时间', t ? `${hm(t)}　${wk(t).replace(/[（）()]/g, '').replace(/^/, '星期')}` : ''], ['地点', venue], ['席次', s.audience_target ? s.audience_target + ' 席' : ''], ['票价', s.ticket_price]].filter(([, v]) => v);
+    return `<div class="mo-gig">
         <div class="mo-gig-v"><span class="a">第${zhNum(cur)}届音乐创作演绎会</span>${title ? `<span class="b">《${E(title)}》</span>` : ''}</div>
         <div class="mo-gig-body"><span class="tag r">● ${status}</span>
           <dl class="mo-rows">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${E(v)}</dd></div>`).join('')}</dl>
@@ -316,23 +315,24 @@
     const t = parseDT(s.concert_datetime);
     const venue = LGM.setting(d, 'venue');
     const list = [...feat, ...songs.filter((r) => !feat.includes(r))].slice(0, 3);
-    return `<section class="mo-hero">
-        <div class="mo-txt">
-          <div class="mo-kick">${E(L(`第${zhNum(cur)}届 · 音乐创作演绎会`, `${cur}TH ANNUAL ORIGINAL MUSIC CONCERT`))}</div>
-          <h1 class="mo-title">${title ? '《' + E(title) + '》' : E(L('小草颂', 'LitleGras'))}</h1>
-          ${en ? `<div class="mo-en">${E(String(en).toUpperCase())}</div>` : ''}
+    const jU = s.join_form_url || s.instagram;
+    return `<section class="mh">
+        <div class="mh-l">
+          <span class="mh-motto" aria-hidden="true">力量虽小 · 也朝音乐梦生长</span>
+          <div class="mo-kick">${E(L('二〇〇〇 · 理大工程系分院', 'SINCE 2000 · USM ENGINEERING CAMPUS'))}</div>
+          <h1 class="mh-h">${L('一群工程系学生，<br>写<em>自己的歌</em>。', 'Engineering students,<br>writing <em>our own songs</em>.')}</h1>
+          <div class="btns"><a class="btn k" href="${E(jU || 'about.html')}" ${jU ? 'target="_blank" rel="noopener"' : ''}>${E(L('加入我们', 'JOIN US'))} →</a><a class="btn" href="music.html">${E(L('听我们的歌', 'HEAR OUR MUSIC'))}</a></div>
+          ${list.length ? `<div class="setlist"><div class="k">SET LIST · ${E(L('曲目单', 'ORIGINALS'))}</div><ol>${list.map((r, i) => `<li><b>${pad(i + 1)}</b><a href="music.html">${E(r['歌名'])}</a></li>`).join('')}</ol><div class="sig">— ${E(L('小草颂原创', 'all written by LGM'))}</div></div>` : ''}
         </div>
-        <div class="mo-row">
-          <div class="mo-hero-gig">${moGig()}</div>
-          <div class="btns mo-more"><a class="btn" href="music.html">${E(L('听我们的歌', 'HEAR OUR MUSIC'))} →</a></div>
+        <div class="mh-r">
+          <figure class="mo-photo mh-photo"><span class="tape"></span><span class="tape b"></span>${LGM.imgTag(s.hero_photo || 'photos/hero-group.jpg', L('小草颂团照', 'LGM group photo'), '', true)}<figcaption>${E(L(`第 ${cur} 届 · 小草们`, `LGM · the ${cur}th crew`))}</figcaption></figure>
+          <div class="mh-cao" aria-label="小草颂"><span class="cao">小草颂</span><span class="mo-seal" aria-hidden="true">小草<br>颂印</span></div>
         </div>
-        <div class="mo-cao"><span class="mo-motto" aria-hidden="true">力量虽小 · 也朝音乐梦生长</span><span class="cao" aria-label="小草颂">小草颂</span><span class="mo-seal" aria-hidden="true">小草<br>颂印</span></div>
-        <span class="mo-ink"></span>
       </section>
-      ${list.length ? `<div class="mo-set">
-        <div class="setlist"><div class="k">SET LIST · ${E(L('曲目单', 'ORIGINALS'))}</div><ol>${list.map((r, i) => `<li><b>${pad(i + 1)}</b><a href="music.html">${E(r['歌名'])}</a></li>`).join('')}</ol><div class="sig">— ${E(L('小草颂原创', 'all written by LGM'))}</div></div>
-        <p class="mo-quote">${E(L('力量虽小，也朝音乐梦生长。', 'Small as grass, still growing towards the music.'))}<small>${E((LGM.setting(d, 'about') || '').slice(0, 120))}…</small></p>
-      </div>` : ''}`;
+      <section class="mh-show">
+        <div class="label">${E(L('本届演出', 'THIS YEAR'))}</div>
+        ${moGig()}
+      </section>`;
   }
 
   function campusHero() {

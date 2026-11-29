@@ -365,3 +365,34 @@ h1,h2,h3{overflow-wrap:anywhere}
 .mo-hero .mo-row{gap:18px;margin-top:26px}
 .mo-hero-gig .label{display:none}
 .mo-more{margin-top:4px}
+
+/* ================= 首页 v4：第一屏「我们是谁」+ 第二屏「今年的演出」 ================= */
+.mh{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:44px;align-items:center;padding:52px 0 56px;position:relative}
+.mh-l{position:relative;padding-left:46px;min-width:0}
+.mh-motto{position:absolute;left:0;top:4px;writing-mode:vertical-rl;font-family:var(--sans);font-weight:700;font-size:14px;letter-spacing:.5em;color:var(--coral)}
+.mh-h{font-family:var(--sans);font-weight:900;font-size:clamp(34px,4.2vw,58px);line-height:1.25;margin:16px 0 26px;letter-spacing:.02em}
+.mh-h em{font-style:normal;color:var(--coral);box-shadow:inset 0 -.16em 0 rgba(195,39,27,.16)}
+.mh-l .setlist{margin-top:34px;max-width:360px;transform:rotate(-1deg)}
+.mh-r{position:relative;min-width:0;padding:10px 0 10px 90px}
+.mh-photo{transform:rotate(2deg);margin:0}
+.mh-photo img{aspect-ratio:4/3}
+.mh-cao{position:absolute;left:0;top:-14px;bottom:-14px;display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:3}
+.mh-cao .cao{writing-mode:vertical-rl;font-family:var(--cao);font-size:clamp(120px,11.5vw,196px);line-height:.92;color:var(--ink);letter-spacing:-.06em;text-shadow:0 0 3px var(--paper),0 0 8px var(--paper),0 0 16px rgba(239,230,210,.9),0 0 26px rgba(239,230,210,.7)}
+.mh-cao .mo-seal{position:static;margin-top:-26px;margin-left:58px;transform:rotate(-6deg)}
+.mh-show{margin:10px 0 30px}
+.mh-show .label{margin-bottom:14px}
+@media (max-width:900px){
+  .mh{grid-template-columns:1fr;gap:26px;padding-top:26px}
+  .mh-r{order:-1;padding-left:64px}
+  .mh-cao .cao{font-size:clamp(92px,22vw,140px)}
+  .mh-cao .mo-seal{margin-left:34px;width:50px;height:50px;font-size:16px}
+  .mh-l{padding-left:34px}
+  .mh-motto{font-size:12px;letter-spacing:.35em}
+  .mh-l .setlist{max-width:none}
+}
+@media (max-width:480px){.mh-h{font-size:30px}.mh-r{padding-left:52px}}
+.mh-cao .cao{white-space:nowrap;font-size:clamp(104px,9.2vw,150px)}
+.mh-h{white-space:nowrap;font-size:clamp(30px,3.4vw,50px)}
+@media (max-width:900px){.mh-cao .cao{font-size:clamp(88px,21vw,130px)}}
+.mo-nav.prev{left:2px}.mo-nav.next{right:2px}
+.mh{overflow-x:clip}.mh-photo .tape.b{right:-10px}
