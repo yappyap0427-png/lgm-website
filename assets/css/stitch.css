@@ -204,10 +204,10 @@ button{font:inherit}
 @media (max-width:720px){.cells{grid-template-columns:1fr 1fr}.cells>div:nth-child(2){border-right:0}.cells>div:nth-child(-n+2){border-bottom:2px solid var(--ink)}}
 
 /* ---------- 籌委通行證 ---------- */
-.crew-top{display:grid;grid-template-columns:1.4fr 1fr;gap:22px;align-items:stretch}
+.crew-top{display:grid;grid-template-columns:1fr;gap:22px;align-items:start}
 .crew-photo{position:relative;border:var(--line) solid var(--ink);box-shadow:5px 5px 0 var(--ink);background:#000}
-.crew-photo img{width:100%;height:100%;object-fit:cover}
-.crew-photo .cap{position:absolute;left:10px;bottom:10px;background:var(--yellow);border:1.5px solid var(--ink);font-family:var(--mono);font-size:10px;font-weight:700;padding:2px 8px}
+.crew-photo img{display:block;width:100%;height:auto;object-fit:contain}
+.crew-photo .cap{position:static;display:block;border-width:1.5px 0 0;background:var(--yellow);border:1.5px solid var(--ink);font-family:var(--mono);font-size:10px;font-weight:700;padding:2px 8px}
 .crew-note{display:flex;flex-direction:column;gap:12px;background:var(--card);border:var(--line) solid var(--ink);padding:16px}
 .crew-note blockquote{margin:0;font-size:20px;font-weight:700;line-height:1.4;letter-spacing:-.01em}
 .crew-note dl{margin:0;border-top:2px solid var(--ink)}
