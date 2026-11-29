@@ -154,3 +154,6 @@ a.it:hover,.roster tr:hover td{background:#F3E3BE}
   .mo-txt .btns .btn{padding:10px 14px}
 }
 .tier.dark .tag:not(.r){color:var(--ink)}
+/* 宋体比较宽：长英文字要能断行，格子不被撑破 */
+.slip-body>div,.head>div,.tier-b,.gig-body{min-width:0}
+h1,h2,h3{overflow-wrap:anywhere}
