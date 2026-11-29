@@ -206,10 +206,10 @@
       ${cta ? `<div class="donor-cta">
         ${waNum ? `<a class="btn yellow" style="--r:-2deg" href="https://wa.me/${waNum}?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener">${LGM.t('p.donateBtn')}</a>` : ''}
         ${s.donation_qr ? `<div class="qr">${LGM.imgTag(s.donation_qr, 'QR', '')}</div>` : ''}</div>` : ''}
-      ${people.length ? `<div class="na" role="img" aria-label="${LGM.esc(LGM.t('ab.donors'))}"></div>
+      ${people.length ? `<div class="na pg" role="img" aria-label="${LGM.esc(LGM.t('ab.donors'))}"></div>
         <details class="stage-list"><summary>${LGM.t('ab.allDonors')} (${people.length})</summary><p>${people.map((p) => LGM.esc(p.name)).join('、')}</p></details>` : ''}
     </div>`;
-    if (people.length) LGM.nameArt(el.querySelector('.na'), { people, shape: LGM.shapeInfinity, pct, mode: 'fall', minW: 760 }).draw(true);
+    if (people.length) LGM.piggy(el.querySelector('.na'), people, pct);
   };
 
   /* 首页小横幅：筹款中才出现 */
@@ -331,5 +331,79 @@
     let rt;
     addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => draw(), 200); });
     return { draw, search };
+  };
+})();
+
+/* 乐捐「存钱罐」：名字一个一个从上面掉进 ∞ 里，不规则地堆起来，堆到筹款的百分比
+   LGM.piggy(box, people, pct)  —— people: [{name}]，pct: 0~1
+   电脑：横的 ∞；手机：竖的 ∞（上下两个圈，先装满下面的圈） */
+(function () {
+  const FONT = (f) => `700 ${f}px 'Noto Serif SC','Noto Sans SC',sans-serif`;
+  LGM.piggy = function (box, people, pct) {
+    let lastW = 0;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function geo(W) {
+      const pad = 6;
+      if (W >= 900) { // 横 ∞：(x²+y²)² = a²(x²−y²)
+        const a = W * 0.49, H = Math.ceil(a * 0.7072) + pad * 2;
+        const ym = (x) => { const u = (-(2 * x * x + a * a) + Math.sqrt(a ** 4 + 8 * a * a * x * x)) / 2; return u > 0 ? Math.sqrt(u) : 0; };
+        const pt = (t) => { const s = Math.sin(t), d = 1 + s * s; return [a * Math.cos(t) / d, a * s * Math.cos(t) / d]; };
+        return { H, area: a * a, pt, bins: [{ bot: ym, topB: (x) => -ym(x) }] };
+      }
+      // 竖 ∞：(x²+y²)² = a²(y²−x²)，横向拉宽 sx 倍
+      const a = Math.min(300, Math.max(220, W * 0.72)), sx = (W - 10) / (0.7072 * a), H = Math.ceil(2 * a) + pad * 2;
+      const vv = (x) => { const xs = x / sx, dsc = a ** 4 - 8 * a * a * xs * xs; if (dsc < 0) return null; const q = Math.sqrt(dsc); return [Math.max(0, (a * a - 2 * xs * xs - q) / 2), (a * a - 2 * xs * xs + q) / 2]; };
+      const pt = (t) => { const s = Math.sin(t), d = 1 + s * s; return [sx * a * s * Math.cos(t) / d, a * Math.cos(t) / d]; };
+      return { H, area: a * a * sx, pt, bins: [
+        { bot: (x) => { const v = vv(x); return v ? Math.sqrt(v[1]) : -Infinity; }, topB: (x) => { const v = vv(x); return v ? Math.sqrt(v[0]) : Infinity; } },
+        { bot: (x) => { const v = vv(x); return v ? -Math.sqrt(v[0]) : -Infinity; }, topB: (x) => { const v = vv(x); return v ? -Math.sqrt(v[1]) : Infinity; } }] };
+    }
+    function build(animate) {
+      const W = Math.max(300, Math.round(box.clientWidth));
+      if (W === lastW && !animate) return; lastW = W;
+      const g = geo(W), cx = W / 2, cy = g.H / 2;
+      const pts = []; for (let i = 0; i <= 280; i++) pts.push(g.pt((i / 280) * Math.PI * 2));
+      const dpath = 'M' + pts.map((p) => (cx + p[0]).toFixed(1) + ' ' + (cy + p[1]).toFixed(1)).join('L') + 'Z';
+      const c = document.createElement('canvas').getContext('2d');
+      c.font = FONT(100); const k = people.map((p) => c.measureText(p.name).width / 100 + 0.7);
+      const target = Math.max(0.08, pct) * g.area * 0.62;
+      // 预先算好每一列的上下界
+      const B = g.bins.map((b) => { const bot = new Float32Array(W + 1), tb = new Float32Array(W + 1); for (let x = 0; x <= W; x++) { bot[x] = b.bot(x - cx); tb[x] = b.topB(x - cx); } return { bot, tb }; });
+      let f = Math.max(W < 900 ? 9 : 7, Math.min(22, Math.sqrt(target / (1.25 * k.reduce((x, y) => x + y, 0)))));
+      let lh, placed, seed;
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      for (let round = 0; round < 9; round++) {
+        lh = f * 1.25; seed = 7; placed = [];
+        const tops = B.map((b) => Float32Array.from(b.bot, (v) => v - 1));
+        people.forEach((p, i) => {
+          const w = Math.ceil(k[i] * f);
+          for (let bi = 0; bi < B.length; bi++) {
+            const { bot, tb } = B[bi], top = tops[bi];
+            let best = null;
+            for (let tries = 0, ok = 0; tries < 70 && ok < 5; tries++) {
+              const x0 = Math.floor(rnd() * (W - w - 4)) + 2;
+              let land = Infinity; for (let x = x0; x <= x0 + w; x++) land = Math.min(land, top[x]);
+              const yTop = land - lh;
+              let inside = isFinite(land);
+              for (let x = x0; inside && x <= x0 + w; x += 2) inside = bot[x] > tb[x] && yTop > tb[x] + 1 && land <= bot[x] + 0.5;
+              if (inside) { ok++; if (!best || yTop > best.y) best = { x: x0, y: yTop, w }; }
+            }
+            if (best) { for (let x = best.x; x <= best.x + best.w; x++) top[x] = best.y; placed.push({ ...best, name: p.name, r: (rnd() - 0.5) * 8, hue: rnd() }); return; }
+          }
+        });
+        if (placed.length >= people.length || f <= 6) break;
+        f *= 0.9;
+      }
+      box.style.height = g.H + 'px';
+      box.innerHTML = `<svg class="pg-line" width="${W}" height="${g.H}" aria-hidden="true"><path d="${dpath}"/></svg>
+        <div class="pg-names" style="font:${FONT(f.toFixed(1))}">${placed.map((q, j) => `<span class="${q.hue < 0.18 ? 'h1' : q.hue < 0.34 ? 'h2' : ''}" style="left:${q.x}px;top:${(q.y + cy).toFixed(1)}px;--r:${q.r.toFixed(1)}deg;--d:${animate && !reduce ? (j * 70) : 0}ms;--fall:${-(q.y + cy + lh * 2).toFixed(0)}px">${LGM.esc(q.name)}</span>`).join('')}</div>`;
+      if (!animate || reduce) box.classList.add('in');
+    }
+    const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    build(true); box.classList.remove('in');
+    ready.then(() => { if (box.classList.contains('in')) return; lastW = 0; build(true); box.classList.remove('in'); });
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); requestAnimationFrame(() => box.classList.add('in')); } }, { threshold: 0.2 });
+    io.observe(box);
+    let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (Math.abs(box.clientWidth - lastW) > 30) { build(false); box.classList.add('in'); } }, 250); });
   };
 })();

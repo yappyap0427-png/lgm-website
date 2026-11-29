@@ -296,3 +296,43 @@ h3,.stub h3,.pass h3,.tier-b h3{font-family:var(--display);font-weight:700;lette
 .cp-row.trk.is-playing .cover{display:block}
 .cp-play{white-space:nowrap}
 @media (max-width:720px){.cp-row .cp-play.sm{width:44px;height:44px;padding:0;justify-content:center;font-size:15px}.cp-row .cp-play .lbl{display:none}.cp-list-h,.cp-row{grid-template-columns:44px minmax(0,1fr) 24px}}
+.about-logo{position:relative;justify-self:center;align-self:center;width:min(340px,80%);aspect-ratio:1;border-radius:50%;background:var(--lime);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);display:grid;place-items:center;transform:rotate(-4deg)}
+.about-logo img{width:70%;height:auto}
+.about-logo .mo-seal{display:none}
+.about-est{position:absolute;top:-10px;right:0;background:var(--pinky);border:3px solid var(--ink);border-radius:999px;padding:6px 14px;font-family:var(--display);font-weight:900;font-size:16px;transform:rotate(10deg)}
+.deck{display:none!important}
+.clip-stop{border-radius:999px;font-family:var(--display)}
+.compare{margin-top:24px}
+.compare>summary{display:inline-flex;list-style:none;cursor:pointer;font-family:var(--display);font-weight:700;padding:12px 22px;border:3px solid var(--ink);border-radius:999px;background:#fff;box-shadow:4px 4px 0 var(--ink)}
+.compare>summary::-webkit-details-marker{display:none}
+.compare[open]>summary{background:var(--lime)}
+.cmp-wrap{overflow-x:auto;margin-top:16px;border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);background:#fff}
+.cmp{width:100%;border-collapse:collapse;min-width:620px;font-size:14.5px}
+.cmp th,.cmp td{padding:11px 14px;border-bottom:2px solid #eee;text-align:center}
+.cmp th:first-child,.cmp td:first-child{text-align:left;position:sticky;left:0;background:#fff;font-weight:700;min-width:200px}
+.cmp thead th{background:var(--ink);color:var(--lime);font-family:var(--display);border:0}
+.cmp thead th small{display:block;font-family:var(--mono);color:#fff;font-size:12px}
+.cmp thead th:first-child{background:var(--ink);color:#fff}
+.cmp .rec{background:#F3FFD6}.cmp thead th.rec{background:var(--lime);color:var(--ink)}.cmp thead th.rec small{color:var(--ink)}
+.cmp .yes{font-weight:900;font-size:17px}
+.cmp .no{color:#ccc}
+.cmp tfoot td{border:0;padding:14px}
+.tier{align-self:start}
+.stage-band{--pg-line:rgba(198,255,61,.6);--pg-c:#ffffff;--pg-c1:#C6FF3D;--pg-c2:#FF8FD8}
+
+/* ===== 英文版修正 ===== */
+/* 底部 LGM：Unbounded 是可变字体，描边会露出内部笔画 → 改实心 */
+.cp-big{color:var(--lime);-webkit-text-stroke:0}
+/* 导览：全大写；JOIN US 不要那么亮 */
+.nav a{text-transform:uppercase;letter-spacing:.04em;font-size:13px}
+.join{background:var(--ink);color:#fff;box-shadow:none;border:2px solid var(--ink)}
+.join:hover{background:var(--lime);color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.lang{text-transform:uppercase}
+/* Stitch 残留 */
+.bar,.pass .foot,.issue,.gig-stub .foot{display:none!important}
+.pass .en{font-family:'Noto Sans SC',var(--sans);font-size:13px;color:#555;margin-top:2px}
+.pass h3{font-family:var(--display);font-size:20px}
+/* 团照不被吃掉 */
+.crew-photo{overflow:hidden;border-radius:22px;box-shadow:6px 6px 0 var(--ink)}
+.crew-photo img{max-width:100%}
+.crew-photo .cap{border-width:2.5px 0 0;border-radius:0}
