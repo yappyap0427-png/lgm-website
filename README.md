@@ -1,7 +1,17 @@
-> **2026-11 改版：** 网站现在用「门票印刷」风格（照 Google Stitch 设计），页面在根目录（index / events / music / history / partners / about / term.html），
-> 版面程式在 `assets/js/v3.js`、样式在 `assets/css/stitch.css`。旧的 Zine 版本留在 `classic/`（例：/classic/index.html），资料一样从同一份 Google Sheet 读，随时可以切回去。
-
 # 小草颂 LGM 官网
+
+## 🔗 常用连结（交接时先看这里）
+
+| 要做什么 | 连结 |
+| --- | --- |
+| 看网站 | https://yappyap0427-png.github.io/lgm-website/ |
+| **改网站内容**（Google Sheet 后台） | https://docs.google.com/spreadsheets/d/1LABBTTJHO2lmUwbuvhg8TLqOj8EO4l_NXpRhTbGMwB8/edit |
+| **新增活动**（手机填表单就好） | https://docs.google.com/forms/d/e/1FAIpQLSe5fM4vtPR4jaRPRhHW8vodg-w1SDZ-uCpZ_V0KQMektWoI2w/viewform |
+| Sheet 每天的备份（每个分页一个 CSV，可下载用 Excel 打开） | [`data/sheet/`](data/sheet/) |
+
+> 编辑 Sheet 需要被加进共用名单（Sheet 右上角「共用」）；只有连结的人只能看、不能改。
+> 网站外观：中文版「墨韵」`assets/css/moyun.css`，英文版「Campus」`assets/css/campus.css`，共用底层 `assets/css/stitch.css`，版面程式 `assets/js/v3.js`。旧 Zine 版留在 `classic/`。
+
 
 理大工程系分院原创音乐团体「小草颂 LitleGras Music Club」的官网。
 纯 HTML / CSS / JS，放在 GitHub Pages，**内容全部在 Google Sheet 里改**，不用碰程式码。
@@ -73,6 +83,7 @@ assets/js/strings.js          固定文字的中 / 英版本
 assets/js/home.js / partners.js / events.js / music.js / about.js / term.js   各页逻辑
 assets/docs/        赞助计划书等 PDF
 data/data.json                Sheet 备份（自动产生，不要手改）
+data/sheet/*.csv              每个分页的 CSV 备份（自动产生，可下载用 Excel 打开）
 scripts/sync-sheet.mjs        把 Sheet 抓成 data.json
 .github/workflows/sync-sheet.yml  每天自动跑一次同步
 ```

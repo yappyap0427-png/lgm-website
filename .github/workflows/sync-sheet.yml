@@ -19,9 +19,9 @@ jobs:
       - run: node scripts/sync-sheet.mjs
       - name: 有变动才提交
         run: |
-          if git diff --quiet data/data.json; then echo "没有变动"; exit 0; fi
+          if [ -z "$(git status --porcelain data/)" ]; then echo "没有变动"; exit 0; fi
           git config user.name "lgm-bot"
           git config user.email "lgm-bot@users.noreply.github.com"
-          git add data/data.json
+          git add data/
           git commit -m "自动同步 Google Sheet 备份"
           git push
