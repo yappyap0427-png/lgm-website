@@ -239,7 +239,7 @@
   function parallax(app) {
     if (!FINE() || RM()) return;
     const hero = app.querySelector('.cp-hero, .mh'); if (!hero || hero.dataset.px) return; hero.dataset.px = '1';
-    const layers = [...hero.querySelectorAll('.cp-photo, .nb-sticky, .mh-photo, .mh-cao, .mo-seal, .nb-chords, .cp-txt h1')];
+    const layers = [...hero.querySelectorAll('.cp-photo, .nb-sticky, .mh-photo, .mh-cao, .mo-seal')];
     const depth = (el) => el.matches('.nb-sticky, .mo-seal') ? 22 : el.matches('.cp-photo, .mh-photo') ? -10 : el.matches('.mh-cao') ? 16 : -5;
     hero.addEventListener('pointermove', (e) => {
       const r = hero.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;

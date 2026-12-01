@@ -703,3 +703,7 @@ h3,.stub h3,.pass h3,.tier-b h3,.cp-gig h3{font-family:var(--hand);font-weight:7
 /* 萤光笔跟着每一行字，不再变成一大块 */
 .sec-h h2,.cp-h h2,.head h1 .hl{-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .sec-h h2 em{background:none;display:inline-block}
+/* 和弦要永远在大标题上面，才按得到；连点也不会反白选字 */
+.nb-chords{position:relative;z-index:5;user-select:none;-webkit-user-select:none}
+.fx-chord{position:relative;z-index:1;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-width:44px;min-height:40px}
+.cp-txt h1{position:relative;z-index:1}
