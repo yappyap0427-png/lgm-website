@@ -652,3 +652,6 @@ h3,.stub h3,.pass h3,.tier-b h3,.cp-gig h3{font-family:var(--hand);font-weight:7
 .join{background:var(--blue)!important;color:#fff!important}
 .join:hover{background:var(--lime)!important;color:var(--ink)!important}
 .nav a:hover,.lang:hover,.join:hover{transform:rotate(-2deg) translateY(-2px)}
+.cells>div:hover{transform:none!important;box-shadow:none!important}
+.cells>div b{display:inline-block;transition:transform .2s ease}
+.cells>div:hover b{transform:scale(1.12) rotate(-3deg)}

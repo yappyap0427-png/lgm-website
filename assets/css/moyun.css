@@ -421,3 +421,7 @@ h1,h2,h3{overflow-wrap:anywhere}
 .mo-seal{transition:transform .3s}.mo-seal:hover{transform:rotate(-12deg) scale(1.1)}
 .roster tbody tr{transition:background .12s}.roster tbody tr:hover{background:rgba(195,39,27,.06)}
 .ticker:hover .run{animation-play-state:paused}
+/* 修：数据格是拼在一起的，整格放大会盖到隔壁 → 只动数字 */
+.cells>div:hover{transform:none!important}
+.cells>div b{display:inline-block;transition:transform .2s ease,color .2s}
+.cells>div:hover b{transform:scale(1.12) rotate(-2deg);color:var(--coral)}
