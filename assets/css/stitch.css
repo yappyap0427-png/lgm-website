@@ -494,3 +494,4 @@ html.fx-rm .fx-card{translate:none!important;scale:none!important;rotate:none!im
 .fx-stamp-hint{position:fixed;left:50%;bottom:24px;translate:-50% 20px;z-index:260;opacity:0;pointer-events:none;transition:opacity .2s,translate .2s;padding:10px 18px;font-size:14px}
 body.fx-stamping .fx-stamp-hint{opacity:1;translate:-50% 0}
 body.fx-stamping,body.fx-stamping *{cursor:crosshair}
+.gig-stub .fx-tear-tip{top:46%;bottom:auto}
