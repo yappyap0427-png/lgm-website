@@ -342,15 +342,16 @@
 
   function campusHero() {
     const jU = s.join_form_url || s.instagram;
+    const t = parseDT(s.concert_datetime);
+    const when = t ? t.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + t.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true }).replace(' ', '') : '';
+    const title = LGM.setting(d, 'concert_title');
     return `<section class="cp-hero"><div class="cp-in">
-        <div class="cp-txt"><span class="cp-pill">USM ENGINEERING CAMPUS · STUDENT BAND CLUB</span>
-          <h1>WE WRITE<br>OUR OWN<br><span>SONGS.</span></h1>
-          <p class="cp-hand">( and then we play them LOUD )</p>
-          <div class="btns"><a class="btn y" href="music.html">▶ Listen to our originals</a><a class="btn ghost" href="${E(jU || 'about.html')}" ${jU ? 'target="_blank" rel="noopener"' : ''}>Join the club →</a></div></div>
-        <figure class="cp-photo"><span class="tape"></span>${LGM.imgTag(s.hero_photo || 'photos/hero-group.jpg', 'LGM crew', '', true)}<figcaption>the ${E(cur)}th crew ♥ jam night</figcaption></figure>
-        <span class="cp-st est" aria-hidden="true">EST.<br>2000</span>
-        <span class="cp-st orig" aria-hidden="true">100% ORIGINAL</span>
-        <span class="cp-st star" aria-hidden="true"><svg viewBox="0 0 100 100"><polygon points="${Array.from({ length: 28 }, (_, k) => { const a = Math.PI * k / 14, rr = k % 2 ? 40 : 50; return (50 + rr * Math.sin(a)).toFixed(1) + ',' + (50 - rr * Math.cos(a)).toFixed(1); }).join(' ')}"/></svg><b>${E(cur)}th<br>ANNUAL<br>CONCERT</b></span>
+        <div class="cp-txt"><p class="nb-chords" aria-hidden="true">C &nbsp; G &nbsp; Am &nbsp; F</p>
+          <h1>we write <mark>our own songs</mark></h1>
+          <p class="cp-hand">…in practice rooms, between labs and lectures — then we sing them on stage. LitleGras Music Club, USM Engineering Campus, since 2000.</p>
+          <div class="btns"><a class="btn y" href="music.html">Read the songbook →</a><a class="btn ghost" href="${E(jU || 'about.html')}" ${jU ? 'target="_blank" rel="noopener"' : ''}>Come write with us</a></div></div>
+        <div class="nb-ph"><figure class="cp-photo"><span class="tape"></span>${LGM.imgTag(s.hero_photo || 'photos/hero-group.jpg', 'LGM crew', '', true)}<figcaption>the ${E(cur)}th crew ♥</figcaption></figure>
+          ${title ? `<a class="nb-sticky" href="events.html"><span>next gig ✎</span><b>${E(title)}</b><span>${E(when)}${when ? '<br>' : ''}${E(String(LGM.setting(d, 'venue') || '').split(',')[0])}</span></a>` : ''}</div>
       </div></section>`;
   }
 
