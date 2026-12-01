@@ -376,7 +376,7 @@
    "主题_zh": "乐境加载中……",
    "主题_en": "Load: Melotopia",
    "日期": "2026-06-06",
-   "地点": "理大工程系分院 Dewan Utama USMKKJ",
+   "地点": "高渊培德华小礼堂 Dewan SJKC Pai Teik, Nibong Tebal",
    "海报": "posters/26.jpg",
    "影片_youtube": "https://youtu.be/Fm383p5EmJA",
    "播放清单": "https://www.youtube.com/playlist?list=PLM0CSjXKEYcU",
@@ -660,12 +660,12 @@
   },
   {
    "届数": "26",
-   "日期": "2026-04-19",
+   "日期": "2026-04-18",
    "类型": "歌唱比赛",
-   "名称_zh": "小草新歌声 Sing! LGM",
-   "名称_en": "Sing! LGM",
-   "简介_zh": "年度歌唱比赛：初赛 4 月 12 日，半决赛与决赛 4 月 19 日。",
-   "简介_en": "Our annual singing competition: auditions on 12 April, semi-final and final on 19 April.",
+   "名称_zh": "小草新歌声 Sing! LGM 2025/2026",
+   "名称_en": "Sing! LGM 2025/2026",
+   "简介_zh": "年度歌唱比赛。半决赛与决赛因故提早一天，于 4 月 18 日（星期六）下午 1:30–5:30 举行，观众票 RM2。",
+   "简介_en": "Our annual singing competition. The semi-final and final were moved a day earlier to Saturday 18 April, 1:30–5:30pm; audience tickets RM2.",
    "地点": "Puma Hall, USM Engineering Campus",
    "封面": "events/26-sing-lgm.jpg",
    "连结": "https://www.facebook.com/share/p/18viPjwGAC",
@@ -850,6 +850,84 @@
    "简介_en": "A pre-concert event for the 26th concert.",
    "地点": "Lembaran Cafe, USM Engineering Campus",
    "封面": "events/26-lost-symphony.jpg",
+   "连结": "",
+   "上架": "TRUE"
+  },
+  {
+   "届数": "27",
+   "日期": "2026-10-18",
+   "类型": "招募",
+   "名称_zh": "2026/2027 筹委与乐手招募",
+   "名称_en": "2026/2027 Committee & Musician Recruitment",
+   "简介_zh": "新一届筹委与乐手招募：10 月 18 日开放，延长至 11 月 1 日截止，面试与试镜结果于 11 月 8 日公布。没有经验也欢迎。",
+   "简介_en": "Recruitment for the new committee and musicians opened on 18 October, was extended to 1 November, and results came out on 8 November. No experience needed.",
+   "地点": "USM Engineering Campus",
+   "封面": "",
+   "连结": "https://www.instagram.com/lgm_litlegrasmusic/",
+   "上架": "TRUE"
+  },
+  {
+   "届数": "26",
+   "日期": "",
+   "类型": "校内演出",
+   "名称_zh": "华协之夜 PBT Night",
+   "名称_en": "PBT Night",
+   "简介_zh": "理大工程系分院中华文化协会主办的华协之夜演出（2025 年 11 月初）。",
+   "简介_en": "Our performance at PBT Night, organised by the Persatuan Bahasa Tionghua of the USM Engineering Campus (early November 2025).",
+   "地点": "USM Engineering Campus",
+   "封面": "",
+   "连结": "",
+   "上架": "TRUE"
+  },
+  {
+   "届数": "26",
+   "日期": "",
+   "类型": "音乐营",
+   "名称_zh": "小草颂音乐营",
+   "名称_en": "LGM Music Camp",
+   "简介_zh": "为期四天的音乐营：从第一次摸乐器、第一次开口唱，到一起研究节奏与和声，还有特邀嘉宾分享歌曲创作。",
+   "简介_en": "A four-day camp: first time on an instrument, first time singing out loud, rhythm and harmony, plus a guest talk on songwriting.",
+   "地点": "",
+   "封面": "",
+   "连结": "",
+   "上架": "TRUE"
+  },
+  {
+   "届数": "25",
+   "日期": "2025-01-12",
+   "类型": "Mini Concert",
+   "名称_zh": "小型音乐会",
+   "名称_en": "Mini Concert",
+   "简介_zh": "与奏漫游之旅第一站。新成员的乐队演出，特邀校内友族乐团 Adikarma。（门票 RM4 / 3 人 RM10）",
+   "简介_en": "Stop one of the Melody Odyssey journey: band sets by our new members, with guest band Adikarma.",
+   "地点": "Puma Hall, USM Engineering Campus",
+   "封面": "",
+   "连结": "",
+   "上架": "TRUE"
+  },
+  {
+   "届数": "25",
+   "日期": "2025-04-07",
+   "类型": "座谈会",
+   "名称_zh": "萱萱老师歌唱座谈会",
+   "名称_en": "Madam Khor's Vocal Symposium",
+   "简介_zh": "萱萱老师分享歌唱技巧与经验。",
+   "简介_en": "Madam Khor shares singing techniques and experience.",
+   "地点": "",
+   "封面": "",
+   "连结": "",
+   "上架": "TRUE"
+  },
+  {
+   "届数": "25",
+   "日期": "2025-04-14",
+   "类型": "歌唱比赛",
+   "名称_zh": "小草新歌声 Sing! LGM 2024/2025",
+   "名称_en": "Sing! LGM 2024/2025",
+   "简介_zh": "与奏漫游之旅第二站。冠军：龚德炜；亚军：丘筠翔；季军：陈巧炘；优秀奖：萧玮宏、黄政森；人气奖：刘佳莹。",
+   "简介_en": "Stop two of the Melody Odyssey journey. Champion: Elson Kiun Teck Wei; 1st runner-up: Hew Jun Siang; 2nd runner-up: Tung Qiao Xin; Merit: Siew Wei Hong, Wong Zheng Sen; Popularity: Low Jia Ying.",
+   "地点": "",
+   "封面": "",
    "连结": "",
    "上架": "TRUE"
   }
@@ -3550,6 +3628,22 @@
    "等级": "妆发伙伴",
    "网址": "",
    "上架": "TRUE"
+  },
+  {
+   "届数": "26",
+   "商家名": "Teong Huat Medical Sdn Bhd",
+   "logo": "",
+   "等级": "实物赞助",
+   "网址": "",
+   "上架": "TRUE"
+  },
+  {
+   "届数": "26",
+   "商家名": "Greenwood Trading Company",
+   "logo": "",
+   "等级": "彩印伙伴",
+   "网址": "",
+   "上架": "TRUE"
   }
  ],
  "committee": [
@@ -3563,51 +3657,198 @@
   {
    "届数": "27",
    "顺序": "2",
+   "职位_zh": "副主席（内务）",
+   "职位_en": "Vice President (Internal)",
+   "成员": "黄襟泫"
+  },
+  {
+   "届数": "27",
+   "顺序": "3",
+   "职位_zh": "副主席（外务）",
+   "职位_en": "Vice President (External)",
+   "成员": "丘筠翔 Hew Jun Siang"
+  },
+  {
+   "届数": "27",
+   "顺序": "4",
+   "职位_zh": "副主席（音乐总监）",
+   "职位_en": "Vice President (Music Director)",
+   "成员": "陈慧均"
+  },
+  {
+   "届数": "27",
+   "顺序": "5",
+   "职位_zh": "副主席（副音乐总监）",
+   "职位_en": "Vice President (Deputy Music Director)",
+   "成员": "颜均桔"
+  },
+  {
+   "届数": "27",
+   "顺序": "6",
+   "职位_zh": "秘书",
+   "职位_en": "Secretary",
+   "成员": "林珈羽"
+  },
+  {
+   "届数": "27",
+   "顺序": "7",
+   "职位_zh": "财政",
+   "职位_en": "Treasurer",
+   "成员": "杨祖儿"
+  },
+  {
+   "届数": "27",
+   "顺序": "8",
+   "职位_zh": "总务",
+   "职位_en": "General Affairs",
+   "成员": "骆颢丰"
+  },
+  {
+   "届数": "27",
+   "顺序": "9",
+   "职位_zh": "设计与多媒体组长",
+   "职位_en": "Head of Design & Multimedia",
+   "成员": "叶昕宇"
+  },
+  {
+   "届数": "27",
+   "顺序": "10",
+   "职位_zh": "设计与多媒体副组长",
+   "职位_en": "Deputy Head of Design & Multimedia",
+   "成员": "余梓豪"
+  },
+  {
+   "届数": "27",
+   "顺序": "11",
+   "职位_zh": "司仪与戏剧组组长",
+   "职位_en": "Head of MC & Drama",
+   "成员": "庄子贤"
+  },
+  {
+   "届数": "27",
+   "顺序": "12",
+   "职位_zh": "司仪与戏剧组副组长",
+   "职位_en": "Deputy Head of MC & Drama",
+   "成员": "林琮耀"
+  },
+  {
+   "届数": "27",
+   "顺序": "13",
+   "职位_zh": "宣传组组长",
+   "职位_en": "Head of Publicity",
+   "成员": "谭旭峰"
+  },
+  {
+   "届数": "27",
+   "顺序": "14",
+   "职位_zh": "宣传组副组长",
+   "职位_en": "Deputy Head of Publicity",
+   "成员": "林伟仁"
+  },
+  {
+   "届数": "27",
+   "顺序": "15",
+   "职位_zh": "场地与展览组组长",
+   "职位_en": "Head of Venue & Exhibition",
+   "成员": "赖俊翰"
+  },
+  {
+   "届数": "27",
+   "顺序": "16",
+   "职位_zh": "场地与展览组副组长",
+   "职位_en": "Deputy Head of Venue & Exhibition",
+   "成员": "李紫锜"
+  },
+  {
+   "届数": "27",
+   "顺序": "17",
    "职位_zh": "赞助组组长",
    "职位_en": "Head of Sponsorship",
    "成员": "黄欣仪 Ng Xin Yi"
   },
   {
    "届数": "27",
-   "顺序": "3",
-   "职位_zh": "宣传组",
-   "职位_en": "Publicity",
-   "成员": ""
+   "顺序": "18",
+   "职位_zh": "赞助组副组长",
+   "职位_en": "Deputy Head of Sponsorship",
+   "成员": "张崇汉"
   },
   {
    "届数": "27",
-   "顺序": "4",
-   "职位_zh": "设计与多媒体组",
-   "职位_en": "Design & Multimedia",
-   "成员": ""
+   "顺序": "19",
+   "职位_zh": "舞台设置组组长",
+   "职位_en": "Head of Stage Setup",
+   "成员": "洪其劲"
   },
   {
    "届数": "27",
-   "顺序": "5",
-   "职位_zh": "司仪与戏剧组",
-   "职位_en": "MC & Drama",
-   "成员": ""
+   "顺序": "20",
+   "职位_zh": "舞台设置组副组长",
+   "职位_en": "Deputy Head of Stage Setup",
+   "成员": "林复亮"
   },
   {
    "届数": "27",
-   "顺序": "6",
-   "职位_zh": "场地组",
-   "职位_en": "Venue",
-   "成员": ""
+   "顺序": "21",
+   "职位_zh": "音乐组组长（贝斯手）",
+   "职位_en": "Music Lead (Bass)",
+   "成员": "赖俊翰"
   },
   {
    "届数": "27",
-   "顺序": "7",
-   "职位_zh": "舞台设置组",
-   "职位_en": "Stage Setup",
-   "成员": ""
+   "顺序": "22",
+   "职位_zh": "音乐组组长（吉他手）",
+   "职位_en": "Music Lead (Guitar)",
+   "成员": "余梓豪"
   },
   {
    "届数": "27",
-   "顺序": "8",
-   "职位_zh": "乐手组",
-   "职位_en": "Musicians",
-   "成员": ""
+   "顺序": "23",
+   "职位_zh": "音乐组副组长（吉他手）",
+   "职位_en": "Deputy Music Lead (Guitar)",
+   "成员": "林珈羽"
+  },
+  {
+   "届数": "27",
+   "顺序": "24",
+   "职位_zh": "音乐组组长（键盘手）",
+   "职位_en": "Music Lead (Keyboard)",
+   "成员": "叶昕宇"
+  },
+  {
+   "届数": "27",
+   "顺序": "25",
+   "职位_zh": "音乐组副组长（键盘手）",
+   "职位_en": "Deputy Music Lead (Keyboard)",
+   "成员": "刘宁萱"
+  },
+  {
+   "届数": "27",
+   "顺序": "26",
+   "职位_zh": "音乐组组长（鼓手）",
+   "职位_en": "Music Lead (Drums)",
+   "成员": "张崇汉"
+  },
+  {
+   "届数": "27",
+   "顺序": "27",
+   "职位_zh": "音乐组副组长（鼓手）",
+   "职位_en": "Deputy Music Lead (Drums)",
+   "成员": "张容儿"
+  },
+  {
+   "届数": "27",
+   "顺序": "28",
+   "职位_zh": "音乐组组长（主唱）",
+   "职位_en": "Music Lead (Vocals)",
+   "成员": "杨祖儿"
+  },
+  {
+   "届数": "27",
+   "顺序": "29",
+   "职位_zh": "音乐组副组长（主唱）",
+   "职位_en": "Deputy Music Lead (Vocals)",
+   "成员": "张容儿"
   }
  ],
  "members": [
