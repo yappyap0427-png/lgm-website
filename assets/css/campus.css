@@ -644,3 +644,4 @@ h3,.stub h3,.pass h3,.tier-b h3,.cp-gig h3{font-family:var(--hand);font-weight:7
 .stage-band .btn{background:#fff;color:var(--ink)}
 .gig-side{position:relative;min-height:100%;align-self:stretch}
 .gs-run{position:absolute;top:0;left:50%;margin-left:-.6em}
+@media (min-width:861px){.cp-band-st{flex-wrap:nowrap}}
