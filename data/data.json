@@ -239,6 +239,11 @@
    "key": "origin_en",
    "value": "",
    "说明": ""
+  },
+  {
+   "key": "xiaohongshu",
+   "value": "http://xhslink.com/m/DSEtj7V0pR",
+   "说明": "小红书（理大工程系分院小草颂），空白 = 不显示"
   }
  ],
  "stats": [
