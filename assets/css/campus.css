@@ -645,3 +645,10 @@ h3,.stub h3,.pass h3,.tier-b h3,.cp-gig h3{font-family:var(--hand);font-weight:7
 .gig-side{position:relative;min-height:100%;align-self:stretch}
 .gs-run{position:absolute;top:0;left:50%;margin-left:-.6em}
 @media (min-width:861px){.cp-band-st{flex-wrap:nowrap}}
+
+/* 导览统一：五个栏目 + 中文 + JOIN US 同一种手绘方块 */
+.nav a,.lang,.join{border:2px solid var(--ink)!important;border-radius:255px 15px 225px 15px/15px 225px 15px 255px!important;font-family:var(--hand)!important;font-weight:700;font-size:17px!important;padding:6px 14px!important;min-height:0;line-height:1.4;text-transform:none!important;letter-spacing:0!important;box-shadow:none!important}
+.lang{background:transparent;color:var(--ink)}
+.join{background:var(--blue)!important;color:#fff!important}
+.join:hover{background:var(--lime)!important;color:var(--ink)!important}
+.nav a:hover,.lang:hover,.join:hover{transform:rotate(-2deg) translateY(-2px)}

@@ -449,3 +449,4 @@ h1.gig-t{font-size:clamp(24px,3.6vw,40px);letter-spacing:-.03em;line-height:1.1}
 .roster-wrap.clamp{max-height:none!important;overflow:visible!important}
 .nb-film{position:relative}
 .nb-film .mo-nav{display:none}
+.ticker .run{animation-duration:60s}

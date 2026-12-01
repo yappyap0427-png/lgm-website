@@ -719,6 +719,7 @@
 
   /* ---------- 互动：筛选、搜寻 ---------- */
   function wire() {
+    app.querySelectorAll('.ticker .run').forEach((r) => LGM.marquee(r, 45));
     document.getElementById('more-t')?.addEventListener('click', (e) => {
       const b = e.currentTarget, open = b.getAttribute('aria-expanded') !== 'true';
       app.querySelectorAll('#tracks .extra').forEach((x) => x.classList.toggle('hidden', !open));

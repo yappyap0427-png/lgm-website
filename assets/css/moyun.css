@@ -397,3 +397,27 @@ h1,h2,h3{overflow-wrap:anywhere}
 .mo-nav.prev{left:2px}.mo-nav.next{right:2px}
 .mh{overflow-x:clip}.mh-photo .tape.b{right:-10px}
 .stage-band{--dv-on-c:#C3271B;--dv-off-c:rgba(239,230,210,.3);--dv-txt-c:#efe6d2;--dv-grass:#8fb35a}
+
+/* ===== 墨韵：用户互动（滑过轻微浮起 / 放大，墨色朱红点缀） ===== */
+.stub,.pass,.ally,.tier,.mile,.idea,.box,.mo-pic,.mo-row,.mo-stats>*,.mo-gig,.mo-score,.cells>div,.frame,.about-logo,.mo-photo,.mh-photo,.recruit,.stage-pass,.crew-photo,details.fq,.compare>summary{transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+.stub:hover,.ally:hover,.tier:hover,.idea:hover,.box:hover,details.fq:hover{transform:translateY(-4px);box-shadow:0 14px 24px -14px rgba(26,23,20,.55)}
+.pass:hover{transform:translateY(-4px) rotate(-.6deg);box-shadow:0 14px 24px -14px rgba(26,23,20,.55);z-index:2}
+.mo-pic:hover{transform:translateY(-6px) rotate(-1deg)}
+.mo-stats>*:hover,.cells>div:hover{transform:scale(1.05)}
+.mo-stats>*:hover b,.cells>div:hover b{color:var(--coral)}
+.mo-row:hover{background:rgba(195,39,27,.06);transform:translateX(4px)}
+.mile:hover{transform:translateX(6px)}
+.mo-photo:hover,.mh-photo:hover{transform:rotate(-.6deg) scale(1.015)}
+.about-logo:hover{transform:rotate(3deg) scale(1.04)}
+.frame:hover{transform:scale(1.04);z-index:2}
+.mo-gig:hover{box-shadow:0 18px 30px -16px rgba(26,23,20,.6)}
+.btn,.join,.lang,.nav a,.mo-nav,.ftr nav a,.ftr .soc a{transition:transform .15s ease,background .15s ease,color .15s ease}
+.btn:hover,.lang:hover,.ftr .soc a:hover{transform:translateY(-2px)}
+.join:hover{transform:translateY(-2px) rotate(-1deg)}
+.nav a:hover{transform:translateY(-1px)}
+.ftr nav a:hover{transform:translateX(4px);color:var(--coral)}
+.mo-nav:hover{transform:scale(1.12)}
+.tag{transition:transform .15s}.stub:hover .tag,.pass:hover .tag{transform:rotate(-2deg)}
+.mo-seal{transition:transform .3s}.mo-seal:hover{transform:rotate(-12deg) scale(1.1)}
+.roster tbody tr{transition:background .12s}.roster tbody tr:hover{background:rgba(195,39,27,.06)}
+.ticker:hover .run{animation-play-state:paused}
