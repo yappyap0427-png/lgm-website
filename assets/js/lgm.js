@@ -142,6 +142,7 @@
           ${s.facebook ? `<a href="${LGM.esc(s.facebook)}" target="_blank" rel="noopener">Facebook</a>` : ''}
           ${s.instagram ? `<a href="${LGM.esc(s.instagram)}" target="_blank" rel="noopener">Instagram</a>` : ''}
           ${s.youtube ? `<a href="${LGM.esc(s.youtube)}" target="_blank" rel="noopener">YouTube</a>` : ''}
+          ${s.xiaohongshu ? `<a href="${LGM.esc(s.xiaohongshu)}" target="_blank" rel="noopener">${LGM.lang === 'en' ? 'Xiaohongshu' : '小红书'}</a>` : ''}
           ${s.email ? `<a href="mailto:${LGM.esc(s.email)}">${LGM.esc(s.email)}</a>` : ''}
         </nav>
       </div>`;

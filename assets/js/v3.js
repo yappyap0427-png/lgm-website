@@ -93,7 +93,7 @@
         </div></header>`
 ;
     document.querySelector('.lang').addEventListener('click', () => LGM.toggleLang());
-    const soc = [['Instagram', s.instagram], ['Facebook', s.facebook], ['YouTube', s.youtube]].filter(([, u]) => u).map(([n, u]) => `<a href="${E(u)}" target="_blank" rel="noopener">${n}</a>`).join('');
+    const soc = [['Instagram', s.instagram], ['Facebook', s.facebook], ['YouTube', s.youtube], [L('小红书', 'Xiaohongshu'), s.xiaohongshu]].filter(([, u]) => u).map(([n, u]) => `<a href="${E(u)}" target="_blank" rel="noopener">${n}</a>`).join('');
     const mail = s.email ? `<p class="mono" style="font-size:12px">✉ <a href="mailto:${E(s.email)}">${E(s.email)}</a></p>` : '';
     document.getElementById('foot').innerHTML = mo ? `<footer class="ftr mo-ftr"><div class="wrap">
         <div class="mo-ftr-top"><span class="cao" aria-hidden="true">小草颂</span><p class="q">力量虽小，<br>也朝音乐梦生长。</p><span class="mo-seal" aria-hidden="true">小草<br>颂印</span></div>
