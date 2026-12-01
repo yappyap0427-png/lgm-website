@@ -346,7 +346,7 @@
     const when = t ? t.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + t.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true }).replace(' ', '') : '';
     const title = LGM.setting(d, 'concert_title');
     return `<section class="cp-hero"><div class="cp-in">
-        <div class="cp-txt"><p class="nb-chords" aria-hidden="true">C &nbsp; G &nbsp; Am &nbsp; F</p>
+        <div class="cp-txt"><p class="nb-chords">${['C', 'G', 'Am', 'F'].map((c) => `<button type="button" class="fx-chord" data-c="${c}" aria-label="Play ${c} chord">${c}</button>`).join('')}<span class="fx-chord-tip">← tap a chord</span></p>
           <h1>we write <mark>our own songs</mark></h1>
           <p class="cp-hand">…in practice rooms, between labs and lectures — then we sing them on stage. LitleGras Music Club, USM Engineering Campus, since 2000.</p>
           <div class="btns"><a class="btn y" href="music.html">Read the songbook →</a><a class="btn ghost" href="${E(jU || 'about.html')}" ${jU ? 'target="_blank" rel="noopener"' : ''}>Come write with us</a></div></div>
@@ -719,6 +719,7 @@
 
   /* ---------- 互动：筛选、搜寻 ---------- */
   function wire() {
+    setTimeout(() => LGM.fun && LGM.fun(app, MO()), 0);
     app.querySelectorAll('.ticker .run').forEach((r) => LGM.marquee(r, 45));
     document.getElementById('more-t')?.addEventListener('click', (e) => {
       const b = e.currentTarget, open = b.getAttribute('aria-expanded') !== 'true';

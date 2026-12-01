@@ -425,3 +425,36 @@ h1,h2,h3{overflow-wrap:anywhere}
 .cells>div:hover{transform:none!important}
 .cells>div b{display:inline-block;transition:transform .2s ease,color .2s}
 .cells>div:hover b{transform:scale(1.12) rotate(-2deg);color:var(--coral)}
+
+/* ===== 互动层：墨韵外观 ===== */
+.fx-card{filter:blur(6px);translate:0 14px;scale:1}
+.fx-card.fx-in{filter:blur(0)}
+/* 标题：一笔朱红毛笔划过 */
+.fx-head{background-image:linear-gradient(100deg,transparent 0 1%,var(--coral) 3% 94%,transparent 99%);background-repeat:no-repeat;background-position:0 94%;background-size:0% .14em;transition:background-size 1s cubic-bezier(.6,0,.2,1) .2s;padding-bottom:.08em}
+.fx-head.fx-in{background-size:62% .14em}
+/* 印章可点 */
+.mo-seal{cursor:pointer}
+.mo-seal:hover::after{content:'点我盖章';position:absolute;left:50%;top:100%;translate:-50% 6px;white-space:nowrap;font-size:11px;font-family:var(--sans,serif);background:var(--ink);color:var(--paper);padding:3px 8px;writing-mode:horizontal-tb;letter-spacing:.1em}
+.mo-seal{position:relative}
+.fx-thump{animation:fx-thump .35s ease}
+@keyframes fx-thump{40%{scale:.85}100%{scale:1}}
+body.fx-stamping .mo-seal{outline:2px dashed var(--coral);outline-offset:4px}
+.fx-stamp{display:grid;place-items:center;width:62px;height:62px;border:3px solid var(--coral);color:var(--coral);font-family:'Ma Shan Zheng','Noto Serif SC',serif;font-size:19px;line-height:1.05;text-align:center;background:rgba(195,39,27,.06);mix-blend-mode:multiply;border-radius:4px}
+.fx-stamp-hint{background:var(--ink);color:var(--paper);font-family:'Noto Serif SC',serif;letter-spacing:.06em}
+/* 票根（日期那一截） */
+.fx-tear-tip{font-family:'Noto Serif SC',serif;color:var(--coral);writing-mode:horizontal-tb}
+.fx-is-torn .fx-torn{width:200px;background:#F7EFDC;border-left:2px dashed var(--coral)}
+.fx-torn b{font-family:'Ma Shan Zheng','Noto Serif SC',serif;font-size:40px;color:var(--coral);line-height:1}
+.fx-torn span{font-size:14px;font-family:'Noto Serif SC',serif}
+@media (max-width:860px){.fx-is-torn .fx-torn{width:auto;left:0;top:auto;height:170px}}
+/* 灯箱：卷轴展开 */
+.fx-lb.mo .fx-lb-card{background:#F7EFDC;padding:26px 24px 22px;border-top:10px solid #5a3a22;border-bottom:10px solid #5a3a22;box-shadow:0 30px 60px -20px rgba(0,0,0,.7);transform:scaleY(.05);transform-origin:top}
+.fx-lb.mo.open .fx-lb-card{transform:scaleY(1);transition:opacity .2s,transform .55s cubic-bezier(.6,0,.2,1)}
+.fx-lb.mo .fx-lb-cap b{font-family:'Noto Serif SC',serif;font-size:24px}
+.fx-lb.mo .fx-lb-cap span{color:var(--coral);font-family:'Noto Serif SC',serif}
+.fx-lb.mo .fx-lb-x{color:var(--ink)}
+/* 页尾「小草颂」：墨晕一下 */
+.mo-ftr .fx-jump span{animation-name:fx-ink}
+@keyframes fx-ink{0%{transform:none;filter:none}30%{transform:scale(1.12) rotate(-4deg);filter:blur(1.5px);color:var(--coral)}100%{transform:none;filter:none}}
+/* 按钮：像盖章往下一按 */
+.btn:active{box-shadow:inset 0 3px 0 rgba(0,0,0,.25)!important}

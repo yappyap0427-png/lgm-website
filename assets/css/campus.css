@@ -655,3 +655,36 @@ h3,.stub h3,.pass h3,.tier-b h3,.cp-gig h3{font-family:var(--hand);font-weight:7
 .cells>div:hover{transform:none!important;box-shadow:none!important}
 .cells>div b{display:inline-block;transition:transform .2s ease}
 .cells>div:hover b{transform:scale(1.12) rotate(-3deg)}
+
+/* ===== 互动层：英文 Notebook 外观 ===== */
+.fx-card{rotate:-2.5deg}
+.fx-card.fx-in{rotate:0deg}
+/* 标题：萤光笔由左画到右 */
+.fx-head,.fx-head .hl{background-size:0% 100%!important;background-repeat:no-repeat!important;transition:background-size .9s cubic-bezier(.6,0,.2,1) .15s}
+.fx-head.fx-in,.fx-head.fx-in .hl{background-size:100% 100%!important}
+/* 和弦 */
+.nb-chords{position:relative;display:flex;gap:6px;align-items:center;letter-spacing:0}
+.fx-chord{font:inherit;font-family:var(--hand);font-weight:700;font-size:20px;color:var(--orange);background:none;border:2px solid transparent;border-radius:255px 15px 225px 15px/15px 225px 15px 255px;padding:2px 12px;cursor:pointer;transition:transform .15s,background .15s,border-color .15s}
+.fx-chord:hover{border-color:var(--orange);transform:translateY(-3px) rotate(-4deg);background:#fff}
+.fx-chord.hit{animation:fx-hit .45s ease}
+@keyframes fx-hit{0%{background:var(--lime)}40%{transform:scale(1.35) rotate(6deg);color:var(--blue)}100%{transform:none}}
+.fx-chord-tip{font-family:var(--hand);font-size:15px;color:var(--muted);margin-left:6px;animation:fx-nudge 2.6s ease-in-out infinite}
+.fx-note{position:absolute;top:-6px;color:var(--blue);font-size:26px;pointer-events:none;animation:fx-rise 1.2s ease-out both;--dx:14px;--dr:20deg}
+/* 票根 */
+.fx-tear-tip{font-family:var(--hand);color:var(--orange)}
+.fx-is-torn .fx-torn{width:230px;background:repeating-linear-gradient(transparent 0 31px,rgba(29,63,187,.1) 31px 32px),#fff;border-left:3px dashed var(--orange)}
+.fx-torn b{font-family:var(--display);font-size:46px;color:var(--blue);line-height:.9;rotate:-3deg}
+.fx-torn span{font-family:var(--hand);font-size:16px}
+.fx-reattach{font-family:var(--hand);color:var(--muted)}
+@media (max-width:860px){.fx-is-torn .fx-torn{width:auto;left:40px;top:auto;height:180px}}
+/* 灯箱：拍立得 */
+.fx-lb-card{background:#fff;padding:16px 16px 20px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);transform:rotate(-6deg) scale(.85)}
+.fx-lb.open .fx-lb-card{transform:rotate(-1.5deg) scale(1)}
+.fx-lb-cap b{font-family:var(--display);font-size:34px;color:var(--blue);line-height:1}
+.fx-lb-cap span{font-family:var(--hand);color:var(--orange)}
+.fx-lb-x{color:var(--ink);font-family:var(--hand)}
+.fx-lb-card::before{content:'';position:absolute;top:-14px;left:42%;width:110px;height:28px;background:rgba(255,243,92,.85);transform:rotate(-4deg)}
+/* 座位 */
+.fx-spark{color:#FFF35C;font-family:var(--hand);font-size:24px;text-shadow:0 2px 6px rgba(0,0,0,.3)}
+/* 倾斜时加一点纸的反光 */
+.fx-tilt{will-change:transform}
