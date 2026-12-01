@@ -642,3 +642,5 @@ h3,.stub h3,.pass h3,.tier-b h3,.cp-gig h3{font-family:var(--hand);font-weight:7
 /* 13 乐捐深色区：字要看得到 */
 .stage-band{--dv-on-c:#FFF35C;--dv-off-c:rgba(255,255,255,.35);--dv-txt-c:#ffffff;--dv-tab-on-txt:#1F2A44;--dv-grass:#FFF35C;--pg-c:#ffffff;--pg-c1:#FFF35C;--pg-line:rgba(255,243,92,.6);color:#fff}
 .stage-band .btn{background:#fff;color:var(--ink)}
+.gig-side{position:relative;min-height:100%;align-self:stretch}
+.gs-run{position:absolute;top:0;left:50%;margin-left:-.6em}
