@@ -193,7 +193,7 @@
     '年度音乐会': ['Annual Concert', 'var(--blue)'], '造势活动': ['Hype-up Event', 'var(--pink)'], '迎新夜': ['Welcome Night', 'var(--blue)'],
     'Bonding Day': ['Bonding Day', 'var(--ink)'], '座谈会': ['Talk', 'var(--blue)'], 'Symposium': ['Symposium', 'var(--blue)'],
     'Mini Concert': ['Mini Concert', 'var(--blue)'], '歌唱比赛': ['Singing Competition', 'var(--pink)'],
-    'Christmas Party': ['Christmas Party', 'var(--pink)'], '外校演出': ['External Show', 'var(--ink)'], '其他': ['Other', 'var(--ink)']
+    'Christmas Party': ['Christmas Party', 'var(--pink)'], '外校演出': ['External Show', 'var(--ink)'], '校内演出': ['Campus Show', 'var(--blue)'], '招募': ['Recruitment', 'var(--pink)'], '音乐营': ['Music Camp', 'var(--blue)'], '其他': ['Other', 'var(--ink)']
   };
   LGM.typeLabel = (t) => (LGM.lang === 'en' && LGM.TYPES[t]) ? LGM.TYPES[t][0] : t;
   LGM.typeColor = (t) => (LGM.TYPES[t] || [0, 'var(--ink)'])[1];
