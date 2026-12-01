@@ -443,3 +443,4 @@ h1.gig-t{font-size:clamp(24px,3.6vw,40px);letter-spacing:-.03em;line-height:1.1}
 .dv-rest .dv-note b{letter-spacing:.5em}
 .dv-more{text-align:center;margin-top:16px;font-size:14px;color:var(--dv-txt);opacity:.85;border:1.5px dashed var(--dv-off);padding:10px;border-radius:6px}
 @media (max-width:640px){.dv-seal b{font-size:min(1em,11px)!important}}
+.pass>.tag{display:inline-block;max-width:calc(100% - 78px);white-space:normal;line-height:1.35}
