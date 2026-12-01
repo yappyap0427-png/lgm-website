@@ -529,3 +529,11 @@ h3,.stub h3,.pass h3,.tier-b h3,.cp-gig h3{font-family:var(--hand);font-weight:7
 .ftr .soc a:hover{background:var(--lime)}
 .tabbar a.on{background:var(--lime)!important}
 .ticker.lime{background:transparent;color:var(--blue);font-family:var(--hand);font-weight:700;font-size:18px;border-top:1.5px dashed var(--dash);border-bottom:1.5px dashed var(--dash)}
+.cp-pill{background:none;color:var(--orange);font-family:var(--hand);font-size:18px;letter-spacing:0;padding:0;transform:rotate(-2deg)}
+.head h1 .zh{font-size:.3em;display:block;margin-top:8px}
+.cells>div:nth-child(n){background:#fff;color:var(--ink)}
+.cells>div:nth-child(2) .k{color:var(--muted)}
+.tier.dark .tier-s .price,.tier.dark .price{color:var(--lime)}
+.tier.dark .btn{background:#fff;color:var(--ink)}
+.tier.dark .tag{color:var(--ink)}
+.head{padding-top:18px}
