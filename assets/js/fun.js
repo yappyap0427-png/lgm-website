@@ -24,11 +24,14 @@
   }
 
   /* ---------- A1 标题画线 + A2 卡片出场 ---------- */
-  const HEADS = '.sec-h h2, .cp-h h2, .head h1, .cp-join h2, .cp-gigs h2, .mo-head h1, .mo-title, .mh-h';
+  const HEADS_EN = '.sec-h h2, .cp-h h2, .head h1, .cp-join h2, .cp-gigs h2';
+  const HEADS_MO = '.sec-h h2';
+  let HEADS = HEADS_EN;
   const CARDS = '.stub, .pass, .tier, .cp-song, .cp-gig, .mile, .idea, .box, .frame, .mo-pic, .cp-tape, .cp-stats .wrap>div, .mo-stats>div, .mo-row, .cp-row, .cells, .cp-st-b, details.fq';
   const COUNT = '.cp-stats b, .mo-stats b, .cells b, .cp-st-b b';
 
-  function reveal(app) {
+  function reveal(app, mo) {
+    HEADS = mo ? HEADS_MO : HEADS_EN;
     const nodes = [...app.querySelectorAll(HEADS + ',' + CARDS + ',' + COUNT)];
     if (!('IntersectionObserver' in window)) return;
     if (!io) io = new IntersectionObserver((ents) => ents.forEach((e) => {
@@ -36,14 +39,17 @@
       const el = e.target; io.unobserve(el);
       el.classList.add('fx-in');
       if (el.matches(COUNT)) countUp(el);
-    }), { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    }), { rootMargin: '0px 0px 12% 0px', threshold: 0 });
     const seen = new Map();
     nodes.forEach((el) => {
       if (el.dataset.fx) return; el.dataset.fx = '1';
-      if (el.matches(HEADS)) el.classList.add('fx-head');
+      if (el.matches(HEADS)) {
+        el.classList.add('fx-head');
+        if (mo && !el.querySelector('.fx-ul')) { const sp = document.createElement('span'); sp.className = 'fx-ul'; while (el.firstChild && !(el.firstChild.nodeType === 1 && el.firstChild.tagName === 'EM')) sp.appendChild(el.firstChild); el.insertBefore(sp, el.firstChild); }
+      }
       else if (el.matches(CARDS)) {
         const p = el.parentElement, k = seen.get(p) || 0; seen.set(p, k + 1);
-        el.style.setProperty('--fxd', Math.min(k, 8) * 70 + 'ms');
+        el.style.setProperty('--fxd', Math.min(k, 5) * 45 + 'ms');
         el.classList.add('fx-card');
       }
       io.observe(el);
@@ -79,13 +85,36 @@
     requestAnimationFrame(step);
   }
 
-  /* ---------- B1 和弦（英文版首页） ---------- */
+  /* ---------- 回馈：轻震动 + 小音效（只在使用者自己点的时候） ---------- */
   let ac = null;
+  const buzz = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { /* */ } };
+  const actx = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; } };
+  function noise(a, dur, f0, f1, vol) {
+    const n = a.createBufferSource(), b = a.createBuffer(1, a.sampleRate * dur, a.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+    n.buffer = b; const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.2;
+    bp.frequency.setValueAtTime(f0, a.currentTime); bp.frequency.exponentialRampToValueAtTime(f1, a.currentTime + dur);
+    const g = a.createGain(); g.gain.value = vol; n.connect(bp); bp.connect(g); g.connect(a.destination); n.start();
+  }
+  function tone(a, f, t, dur, vol, type) {
+    const o = a.createOscillator(), g = a.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.05); return o;
+  }
+  const SFX = {
+    stamp() { const a = actx(); if (!a) return; const o = tone(a, 150, a.currentTime, 0.18, 0.35); o.frequency.exponentialRampToValueAtTime(55, a.currentTime + 0.15); noise(a, 0.06, 1800, 600, 0.12); },
+    tear() { const a = actx(); if (!a) return; noise(a, 0.32, 600, 4200, 0.22); },
+    pluck() { const a = actx(); if (!a) return; tone(a, 880 + Math.random() * 300, a.currentTime, 0.25, 0.08, 'triangle'); },
+    pop() { const a = actx(); if (!a) return; const t = a.currentTime; [523, 659, 784].forEach((f, i) => tone(a, f, t + i * 0.07, 0.2, 0.07, 'triangle')); },
+    tap() { const a = actx(); if (!a) return; tone(a, 1400, a.currentTime, 0.05, 0.04); }
+  };
+  LGM.sfx = SFX; LGM.buzz = buzz;
+
+  /* ---------- B1 和弦（英文版首页） ---------- */
   const NOTE = { C: [261.63, 329.63, 392.0, 523.25], G: [196.0, 246.94, 293.66, 392.0], Am: [220.0, 261.63, 329.63, 440.0], F: [174.61, 220.0, 261.63, 349.23] };
   function strum(ch) {
     try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      if (ac.state === 'suspended') ac.resume();
+      if (!actx()) return;
       const now = ac.currentTime, out = ac.createGain(); out.gain.value = 0.18; out.connect(ac.destination);
       NOTE[ch].forEach((f, i) => {
         const t = now + i * 0.035, o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain();
@@ -99,10 +128,21 @@
   }
   function chords(app) {
     app.querySelectorAll('.fx-chord').forEach((b) => b.addEventListener('click', () => {
-      strum(b.dataset.c); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit');
+      strum(b.dataset.c); buzz(8); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit');
       const n = document.createElement('span'); n.className = 'fx-note'; n.textContent = ['♪', '♫', '♩', '♬'][Math.random() * 4 | 0];
       n.style.left = (b.offsetLeft + b.offsetWidth / 2) + 'px'; b.parentElement.appendChild(n); setTimeout(() => n.remove(), 1200);
     }));
+  }
+
+  /* 点下去那个位置的底色是深还是浅（印章要换颜色） */
+  function isDarkAt(x, y) {
+    let el = document.elementFromPoint(x, y);
+    while (el && el !== document.documentElement) {
+      const c = getComputedStyle(el).backgroundColor, m = c.match(/[\d.]+/g);
+      if (m && (m.length < 4 || +m[3] > 0.5)) { const [r, g, b] = m.map(Number); return (0.299 * r + 0.587 * g + 0.114 * b) < 110; }
+      el = el.parentElement;
+    }
+    return false;
   }
 
   /* ---------- B2 盖印章（中文版） ---------- */
@@ -115,13 +155,15 @@
     document.addEventListener('click', (e) => {
       if (!document.documentElement.dataset.theme || document.documentElement.dataset.theme !== 'moyun') return;
       const seal = e.target.closest('.mo-seal');
-      if (seal) { e.preventDefault(); e.stopPropagation(); set(!stampMode); seal.classList.remove('fx-thump'); void seal.offsetWidth; seal.classList.add('fx-thump'); return; }
+      if (seal) { e.preventDefault(); e.stopPropagation(); set(!stampMode); buzz(10); SFX.tap(); seal.classList.remove('fx-thump'); void seal.offsetWidth; seal.classList.add('fx-thump'); return; }
       if (!stampMode) return;
       if (e.target.closest('a,button,input,summary,.dv-seat')) return;
       e.preventDefault();
       const all = document.querySelectorAll('.fx-stamp'); if (all.length >= 40) all[0].remove();
       const s = document.createElement('span'); s.className = 'fx-stamp'; s.setAttribute('aria-hidden', 'true');
       s.innerHTML = ['小草<br>颂印', '小草<br>颂印', '原创', '好歌'][Math.random() * 4 | 0];
+      if (isDarkAt(e.clientX, e.clientY)) s.classList.add('on-dark');
+      SFX.stamp(); buzz(14);
       s.style.left = e.pageX + 'px'; s.style.top = e.pageY + 'px'; s.style.setProperty('--r', (Math.random() * 30 - 15).toFixed(1) + 'deg');
       document.body.appendChild(s);
     }, true);
@@ -140,7 +182,7 @@
       : `<b>See you there!</b><span>Stub torn — don't forget to come.</span>${ics ? `<a class="btn sm" href="${ics.getAttribute('href')}" download="${ics.getAttribute('download')}">Add to calendar</a>` : ''}<button type="button" class="fx-reattach">↺ stick it back</button>`;
     stub.parentElement.appendChild(panel);
     let st = null;
-    const done = () => { stub.classList.add('fx-gone'); ticket.classList.add('fx-is-torn'); stub.style.translate = ''; stub.style.rotate = ''; };
+    const done = () => { panel.style.minHeight = stub.offsetHeight + 'px'; SFX.tear(); buzz([12, 30, 20]); stub.classList.add('fx-gone'); ticket.classList.add('fx-is-torn'); stub.style.translate = ''; stub.style.rotate = ''; };
     stub.addEventListener('pointerdown', (e) => { if (e.target.closest('a,button')) return; st = { x: e.clientX, y: e.clientY }; stub.setPointerCapture(e.pointerId); stub.classList.add('fx-drag'); });
     stub.addEventListener('pointermove', (e) => { if (!st) return; const dx = Math.max(0, e.clientX - st.x), dy = e.clientY - st.y; stub.style.translate = `${dx}px ${dy * 0.4}px`; stub.style.rotate = `${Math.min(18, dx / 8)}deg`; });
     const up = (e) => { if (!st) return; const dx = e.clientX - st.x; st = null; stub.classList.remove('fx-drag'); if (dx > 90) done(); else { stub.style.translate = ''; stub.style.rotate = ''; } };
@@ -173,7 +215,7 @@
       box.querySelector('.fx-lb-cap span').textContent = date ? date.textContent : '';
       const go = box.querySelector('.fx-lb-go'), href = a.getAttribute('href');
       go.hidden = !href; if (href) { go.href = href; go.textContent = /^https?:/.test(href) ? (isMo ? '看贴文 →' : 'View post →') : (isMo ? '看活动 →' : 'See events →'); go.target = /^https?:/.test(href) ? '_blank' : ''; }
-      box.hidden = false; requestAnimationFrame(() => box.classList.add('open'));
+      box.hidden = false; buzz(6); requestAnimationFrame(() => box.classList.add('open'));
     });
   }
 
@@ -183,6 +225,7 @@
     app.querySelectorAll('.stub, .pass, .tier, .cp-song, .mo-pic').forEach((c) => {
       if (c.dataset.tilt) return; c.dataset.tilt = '1';
       c.addEventListener('pointermove', (e) => {
+        if (c.classList.contains('is-playing') || e.pointerType !== 'mouse') { c.style.transform = ''; return; }
         const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
         c.style.transform = `perspective(800px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 9).toFixed(2)}deg) translateY(-4px)`;
         c.style.setProperty('--gx', (x + 0.5) * 100 + '%'); c.style.setProperty('--gy', (y + 0.5) * 100 + '%');
@@ -211,6 +254,7 @@
     document.addEventListener('click', (e) => {
       const seat = e.target.closest('.dv-seat.on'); if (!seat) return;
       const mo = document.documentElement.dataset.theme === 'moyun', r = seat.getBoundingClientRect();
+      SFX.pluck(); buzz(8);
       for (let i = 0; i < 5; i++) {
         const p = document.createElement('span'); p.className = 'fx-spark' + (mo ? ' mo' : '');
         p.textContent = mo ? ['🌱', '🌿', '☘'][i % 3] : ['♪', '♫', '♩', '♬', '✎'][i];
@@ -227,14 +271,14 @@
     const w = document.querySelector('.cp-big, .mo-ftr .cao'); if (!w || w.dataset.fx) return; w.dataset.fx = '1';
     w.innerHTML = [...w.textContent].map((ch, i) => `<span style="--i:${i}">${ch}</span>`).join('');
     w.removeAttribute('aria-hidden'); w.setAttribute('role', 'button'); w.tabIndex = 0; w.setAttribute('aria-label', 'LGM');
-    const go = () => { w.classList.remove('fx-jump'); void w.offsetWidth; w.classList.add('fx-jump'); };
+    const go = () => { SFX.pop(); buzz(10); w.classList.remove('fx-jump'); void w.offsetWidth; w.classList.add('fx-jump'); };
     w.addEventListener('click', go); w.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
   }
 
   LGM.fun = function (app, mo) {
     try {
       document.documentElement.classList.toggle('fx-rm', RM());
-      reveal(app); chords(app); tear(app, mo); tilt(app); parallax(app);
+      reveal(app, mo); chords(app); tear(app, mo); tilt(app); parallax(app);
       if (!booted) { booted = true; stamps(); lightbox(mo); sprouts(); }
       setTimeout(bigWord, 0);
     } catch (e) { console.warn('[LGM fun]', e); }

@@ -688,3 +688,18 @@ h3,.stub h3,.pass h3,.tier-b h3,.cp-gig h3{font-family:var(--hand);font-weight:7
 .fx-spark{color:#FFF35C;font-family:var(--hand);font-size:24px;text-shadow:0 2px 6px rgba(0,0,0,.3)}
 /* 倾斜时加一点纸的反光 */
 .fx-tilt{will-change:transform}
+/* —— 第二轮修正 —— */
+.fx-card{rotate:-1.5deg}
+.fx-card.fx-in{rotate:none!important}
+/* 手机票根：直条占满两行，撕的那截在右边那一栏 */
+@media (max-width:860px){
+  .gig{grid-template-columns:40px 1fr!important}
+  .gig-side{grid-row:1 / span 2}
+  .gig-stub{grid-column:2!important;border-left:0!important;border-top:3px dashed var(--orange)!important;display:flex;flex-direction:column;gap:6px;padding:18px 20px 34px!important}
+  .gig-stub .fx-tear-tip{top:auto;bottom:10px}
+  .fx-is-torn .fx-torn{left:40px!important;right:0;top:auto!important;bottom:0;width:auto!important;border-left:0;border-top:3px dashed var(--orange)}
+  .fx-tear-tip::after{content:''}
+}
+/* 萤光笔跟着每一行字，不再变成一大块 */
+.sec-h h2,.cp-h h2,.head h1 .hl{-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.sec-h h2 em{background:none;display:inline-block}

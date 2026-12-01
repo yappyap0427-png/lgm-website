@@ -495,3 +495,14 @@ html.fx-rm .fx-card{translate:none!important;scale:none!important;rotate:none!im
 body.fx-stamping .fx-stamp-hint{opacity:1;translate:-50% 0}
 body.fx-stamping,body.fx-stamping *{cursor:crosshair}
 .gig-stub .fx-tear-tip{top:46%;bottom:auto}
+/* —— 第二轮修正 —— */
+/* 出场：快一点、早一点触发；出场后完全不留 transform（不然弹出的播放器会被困在卡片里） */
+.fx-card{translate:0 14px;scale:.985;transition:opacity .35s ease var(--fxd,0s),translate .45s cubic-bezier(.2,1.2,.4,1) var(--fxd,0s),scale .45s cubic-bezier(.2,1.2,.4,1) var(--fxd,0s),rotate .45s cubic-bezier(.2,1.2,.4,1) var(--fxd,0s),transform .18s ease,box-shadow .18s ease,background .18s ease!important}
+.fx-card.fx-in{translate:none!important;scale:none!important;rotate:none!important;filter:none!important}
+.is-playing,.is-playing.fx-card{transform:none!important;translate:none!important;scale:none!important;rotate:none!important;filter:none!important}
+/* 赞助联络单：手机不要被切 */
+.slip-body>*{min-width:0}
+.slip dd,.slip p{overflow-wrap:anywhere;min-width:0}
+/* 印章：深色底用白色 */
+.fx-stamp.on-dark{border-color:#F7EFDC!important;color:#F7EFDC!important;background:rgba(247,239,220,.08)!important;mix-blend-mode:normal!important}
+@media (max-width:860px){.fx-stamp-hint{bottom:calc(76px + env(safe-area-inset-bottom));max-width:86vw;text-align:center;font-size:13px}}

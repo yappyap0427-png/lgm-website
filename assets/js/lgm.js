@@ -286,7 +286,7 @@
     const card = b.closest('.sleeve'), cover = card.querySelector('.cover');
     const from = +b.dataset.from, to = from + (+b.dataset.len);
     playing = { card, cover, html: cover.innerHTML };
-    card.classList.add('is-playing');
+    card.classList.add('is-playing'); card.style.transform = '';
     cover.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.id}?start=${from}&end=${to}&autoplay=1&rel=0&modestbranding=1&playsinline=1"
         title="${LGM.esc(b.getAttribute('aria-label'))}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
       <div class="clip-bar" style="animation-duration:${to - from}s;animation-delay:1.5s"></div>
