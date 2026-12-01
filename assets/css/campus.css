@@ -537,3 +537,108 @@ h3,.stub h3,.pass h3,.tier-b h3,.cp-gig h3{font-family:var(--hand);font-weight:7
 .tier.dark .btn{background:#fff;color:var(--ink)}
 .tier.dark .tag{color:var(--ink)}
 .head{padding-top:18px}
+
+/* ===== Notebook v2：互动 + 修正（2026-12-01 第二轮） ===== */
+/* 1 导览：黑边手绘方块 */
+.nav a{border:2px solid var(--ink)!important;border-radius:255px 15px 225px 15px/15px 225px 15px 255px;padding:6px 14px;background:transparent;transition:transform .15s,background .15s}
+.nav a:hover{background:rgba(255,243,92,.6);transform:rotate(-2deg) translateY(-2px)}
+.nav a.on{background:var(--lime);box-shadow:none}
+.join,.lang{transition:transform .15s}.join:hover,.lang:hover{transform:rotate(2deg) translateY(-2px)}
+
+/* 2 跑马灯：一定要动（连「减少动态」也只是慢一点） */
+.ticker .run{animation-name:run!important;animation-timing-function:linear!important;animation-iteration-count:infinite!important}
+.ticker:hover .run{animation-play-state:paused}
+.ticker .run span{display:inline-block;transition:transform .15s}
+@media (prefers-reduced-motion:reduce){.ticker .run,.gs-run{animation-duration:90s!important}}
+
+/* 3 小互动：滑过去稍微放大 / 歪一下 */
+.cp-stats .wrap>div,.cells>div,.stub,.ally,.pass,.tier,.cp-gig,.cp-tape,.frame,.cp-st-b,.mile,.idea,.box,.nb-sticky,.cp-photo,.cp-join-p figure,.crew-photo,.about-logo{transition:transform .18s ease,box-shadow .18s ease}
+.cp-stats .wrap>div:hover,.cells>div:hover{transform:scale(1.05) rotate(-1deg);box-shadow:var(--lift)}
+.cp-stats .wrap>div:hover b,.cells>div:hover b{display:inline-block;animation:nb-wob .5s ease}
+.stub:hover,.ally:hover,.tier:hover,.cp-tape:hover,.idea:hover,.box:hover{transform:translateY(-4px) rotate(-.5deg);box-shadow:var(--lift)!important}
+.pass:hover{transform:scale(1.04) rotate(1deg);box-shadow:var(--lift)!important;z-index:2}
+.cp-gig:hover{transform:translateX(6px)}
+.frame:hover{transform:scale(1.05) rotate(0)!important;z-index:2}
+.cp-photo:hover{transform:rotate(-1deg) scale(1.02)}
+.cp-join-p figure:hover{transform:rotate(0) scale(1.04);z-index:3}
+.cp-song:hover{transform:rotate(0) translateY(-6px) scale(1.02)!important}
+.about-logo:hover{transform:rotate(2deg) scale(1.03)}
+.btn{transition:transform .15s,background .15s}
+@keyframes nb-wob{0%,100%{transform:rotate(0)}30%{transform:rotate(-6deg) scale(1.1)}60%{transform:rotate(4deg)}}
+
+/* 4–5 页尾：颜色看得到 + 按钮大一点 */
+.ftr nav a{color:var(--ink)!important;font-family:var(--hand);font-size:18px;display:inline-block;margin-bottom:4px;transition:transform .15s}
+.ftr nav a:hover{color:var(--blue)!important;background:linear-gradient(transparent 55%,var(--lime) 55%);transform:translateX(4px)}
+.ftr nav{display:flex;flex-direction:column;align-items:flex-start}
+.ftr p{color:var(--ink);font-size:15px}
+.ftr-bot{color:var(--muted);border-top:1.5px dashed var(--dash)!important;font-family:var(--hand)}
+.ftr-bot span{color:var(--muted)!important}.ftr-bot span:last-child{color:var(--orange)!important}
+.ftr .soc{gap:12px}
+.ftr .soc a{font-size:18px;padding:10px 20px;border:2px solid var(--ink);border-radius:255px 15px 225px 15px/15px 225px 15px 255px;background:#fff;transition:transform .15s,background .15s}
+.ftr .soc a:hover{background:var(--lime);transform:rotate(-3deg) scale(1.06)}
+
+/* 6 主秀票根：笔记本票 + 左边流动直条 */
+.gig{grid-template-columns:58px 1fr 230px;background:#fff;overflow:hidden;
+  background-image:repeating-linear-gradient(transparent 0 31px,rgba(29,63,187,.08) 31px 32px)}
+.gig-side{background:var(--blue);color:#fff;padding:0;overflow:hidden;position:relative;justify-content:flex-start;border-right:0}
+.gs-run{writing-mode:vertical-rl;white-space:nowrap;font-family:var(--hand);font-weight:700;font-size:18px;letter-spacing:.06em;animation:nb-up 26s linear infinite;padding-top:10px}
+.gs-run span{display:inline-block}
+@keyframes nb-up{to{transform:translateY(-50%)}}
+.gig:hover .gs-run{animation-play-state:paused}
+.gig-t{color:var(--blue);font-size:clamp(34px,4vw,52px)!important;line-height:1}
+.gig-theme{display:inline-block;transform:rotate(-1.5deg);background:linear-gradient(transparent 20%,var(--lime) 20% 85%,transparent 85%)!important;border:0!important;color:var(--blue);font-size:clamp(30px,3.4vw,44px);padding:0 10px}
+.gig-theme small{font-family:var(--hand);color:var(--orange);font-size:.4em;margin-left:8px}
+.gig-rows{border:0!important;border-top:1.5px dashed var(--dash)!important;border-bottom:1.5px dashed var(--dash)!important;border-radius:0!important}
+.gig-rows div{border-right:1.5px dashed var(--dash)!important}
+.gig-rows div:last-child{border-right:0!important}
+.gig-rows dt{font-family:var(--hand);color:var(--orange);font-size:13px;opacity:1}
+.gig-rows dd{font-family:var(--hand);font-size:16px}
+.cd div{background:var(--note)!important;color:var(--blue)!important;border:0!important;box-shadow:var(--soft);transform:rotate(-2deg);transition:transform .15s}
+.cd div:nth-child(even){transform:rotate(2deg)}
+.cd div:hover{transform:scale(1.1) rotate(0)}
+.cd b{font-family:var(--display);font-size:34px}
+.gig-stub{background:var(--note)!important;border-left:3px dashed var(--orange)!important;position:relative;color:var(--ink)}
+.gig-stub .ttl{font-family:var(--display)!important;font-size:38px!important;color:var(--blue);transform:rotate(-3deg);line-height:1}
+.gig-stub .mono{font-family:var(--hand)!important}
+.gig-stub::before,.gig-stub::after{background:var(--paper)!important;border:0!important}
+.gig-stub>.mono:last-of-type{color:var(--orange)}
+@media (max-width:860px){.gig{grid-template-columns:40px 1fr}.gs-run{font-size:15px}}
+
+/* 7 现场照片：不要卷轴线；日期完整显示 */
+.frames{scrollbar-width:none;scroll-behavior:smooth;cursor:grab;padding:22px 6px 18px}
+.frames::-webkit-scrollbar{display:none}
+.frames.dragging{cursor:grabbing;scroll-behavior:auto}
+.frame .cap{flex-direction:column;align-items:flex-start;gap:2px}
+.frame .cap .d{white-space:nowrap;color:var(--orange);font-size:14px}
+.nb-film .mo-nav{display:grid;place-items:center;position:absolute;top:44%;z-index:3;width:46px;height:46px;border-radius:50%;border:2px solid var(--ink);background:#fff;font-size:26px;line-height:1;cursor:pointer;box-shadow:var(--soft);transition:transform .15s}
+.nb-film .mo-nav:hover{background:var(--lime);transform:scale(1.12)}
+.nb-film .prev{left:-14px}.nb-film .next{right:-14px}
+
+/* 8 活动卡：类型标签不被切 */
+.stub-top{flex-wrap:wrap;gap:6px;row-gap:6px}
+.stub-top .tag{white-space:normal;max-width:100%;overflow:visible}
+.stub{overflow:visible!important}
+
+/* 9 音乐页三个数字：改成歪歪的便利贴 */
+.cp-band-st{gap:22px}
+.cp-st-b,.cp-st-b.lime,.cp-st-b.white,.cp-st-b.orange{width:150px;height:140px;border:0!important;border-radius:2px!important;box-shadow:var(--soft)!important;position:relative;font-size:16px}
+.cp-st-b.lime{background:var(--note)!important;transform:rotate(-4deg)}
+.cp-st-b.white{background:var(--pinky)!important;transform:rotate(3deg) translateY(10px)}
+.cp-st-b.orange{background:var(--mint)!important;transform:rotate(-2deg)}
+.cp-st-b::before{content:'';position:absolute;top:-10px;left:50%;width:64px;height:20px;margin-left:-32px;background:rgba(255,255,255,.75);transform:rotate(-4deg)}
+.cp-st-b b{font-size:64px}
+.cp-st-b:hover{transform:rotate(0) scale(1.08)!important;box-shadow:var(--lift)!important}
+@media (max-width:860px){.cp-st-b,.cp-st-b.lime,.cp-st-b.white,.cp-st-b.orange{width:110px;height:104px}.cp-st-b b{font-size:44px}}
+
+/* 10 / 12 英文版不要华文副标 */
+.head h1 .zh{display:none!important}
+
+/* 11 名册：不要卷轴线，收纳 */
+.roster-wrap{scrollbar-width:none}
+.roster-wrap::-webkit-scrollbar{display:none}
+.roster tbody tr{transition:background .12s}
+.roster tbody tr:hover{background:rgba(255,243,92,.45)}
+
+/* 13 乐捐深色区：字要看得到 */
+.stage-band{--dv-on-c:#FFF35C;--dv-off-c:rgba(255,255,255,.35);--dv-txt-c:#ffffff;--dv-tab-on-txt:#1F2A44;--dv-grass:#FFF35C;--pg-c:#ffffff;--pg-c1:#FFF35C;--pg-line:rgba(255,243,92,.6);color:#fff}
+.stage-band .btn{background:#fff;color:var(--ink)}

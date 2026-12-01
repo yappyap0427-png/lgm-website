@@ -137,7 +137,7 @@
     const rows = [['DATE // 日期', t ? ymd(t) + wk(t) : LGM.month(s.concert_month)], ['DOORS // 时间', hm(t)], ['VENUE // 地点', venue], ['CAPACITY // 席次', s.audience_target ? s.audience_target + ' LIVE' : ''], ['PRICE // 票价', s.ticket_price]].filter(([, v]) => v);
     return `<div class="label">UPCOMING FLAGSHIP SHOWCASE // ${E(L('主秀预约票根', 'MAIN SHOW PASS'))}</div>
       <div class="gig">
-        <div class="gig-side"><span class="v">LITTLEGRAS ${E(cur)}TH</span><span class="n">${E(cur)}<br>ANNIV</span><span class="mono" style="font-size:10px;writing-mode:vertical-rl;transform:rotate(180deg)">EST. 2000 USM</span></div>
+        <div class="gig-side" aria-hidden="true"><div class="gs-run">${[0, 1].map(() => `<span>LITLEGRAS ${E(cur)}TH ✎ ${E(LGM.setting(d, 'concert_title') || 'ANNUAL CONCERT')} ✎ EST. 2000 ✎ USM ENGINEERING ✎ 100% ORIGINAL ✎ </span>`).join('')}</div></div>
         <div class="gig-body">
           <div class="tags"><span class="tag r">● ${E(status)}</span><span class="tag c">PASS: ALL ACCESS</span><span class="tag">${E(L('理大工程系分院', 'USM ENGINEERING'))}</span></div>
           <div class="gig-k">★ ${E(cur)}TH ANNUAL ORIGINAL MUSIC SHOWCASE</div>
@@ -209,9 +209,9 @@
       <div class="mo-scroll"><button type="button" class="mo-nav prev" aria-label="上一张">‹</button><button type="button" class="mo-nav next" aria-label="下一张">›</button><div class="mo-scroll-in">${ev.map((r) => `<a class="mo-pic" href="${r['连结'] ? E(r['连结']) : 'events.html'}" ${r['连结'] ? 'target="_blank" rel="noopener"' : ''}>${LGM.imgTag(r['封面'], LGM.pick(r, '名称'), '')}<span class="cap">${E(LGM.pick(r, '名称'))}</span><small>${E(String(r['日期'] || '').slice(0, 7).replace('-', '.'))}</small></a>`).join('')}</div></div></div>`;
     return `<div class="sec film"><div class="label">35MM ANALOG ARCHIVE // ${E(L('现场底片', 'STAGE MOMENTS'))}</div>
       <div class="sec-h"><h2>${title || 'LIVEHOUSE MEMORIES & STAGE MOMENTS'}</h2><span class="mono" style="font-size:10px;color:var(--yellow)">KODAK 400 · ISO PRINT NOISE</span></div>
-      <div class="frames">${ev.map((r, i) => `<a class="frame" href="${r['连结'] ? E(r['连结']) : 'events.html'}" ${r['连结'] ? 'target="_blank" rel="noopener"' : ''} style="text-decoration:none;color:#fff">
+      <div class="nb-film"><button type="button" class="mo-nav prev" aria-label="Previous">‹</button><button type="button" class="mo-nav next" aria-label="Next">›</button><div class="frames">${ev.map((r, i) => `<a class="frame" href="${r['连结'] ? E(r['连结']) : 'events.html'}" ${r['连结'] ? 'target="_blank" rel="noopener"' : ''} style="text-decoration:none;color:#fff">
         <span class="fno">FRAME #${pad(i + 1)}</span>${LGM.imgTag(r['封面'], LGM.pick(r, '名称'), '')}
-        <div class="cap"><span>${E(LGM.pick(r, '名称'))}</span><span>${E(String(r['日期'] || '').slice(0, 7))}</span></div></a>`).join('')}</div>
+        <div class="cap"><span>${E(LGM.pick(r, '名称'))}</span><span class="d">${E(String(r['日期'] || '').slice(0, 7))}</span></div></a>`).join('')}</div></div>
       <div class="film-foot"><span>ARCHIVED UNDER: LGM-PHOTO-ROLL</span><span>"${E(L('力量虽小，也朝音乐梦生长。', 'Small but growing towards the dream.'))}"</span></div></div>`;
   }
 
@@ -573,8 +573,9 @@
       ${people.length ? `<div class="sec"><div class="label">HALL OF NAMES // ${E(L('历届名册检索库', 'MEMBER ROSTER'))}</div>
         <div class="roster-tools"><input class="input" id="q" type="search" placeholder="${E(L('搜寻名字…', 'Search a name…'))}" aria-label="${E(L('搜寻名字', 'Search a name'))}">
           <div class="filters" role="group" style="margin:0"><button type="button" aria-pressed="true" data-t="">${E(L('全部', 'ALL'))}</button>${termsAll.map((x) => `<button type="button" aria-pressed="false" data-t="${E(x)}">${E(x)}</button>`).join('')}</div></div>
-        <div class="roster-wrap"><table class="roster"><thead><tr><th>${E(L('届数', 'GEN'))}</th><th>${E(L('名字', 'NAME'))}</th><th>ID</th></tr></thead>
+        <div class="roster-wrap${people.length > 10 ? ' clamp' : ''}"><table class="roster"><thead><tr><th>${E(L('届数', 'GEN'))}</th><th>${E(L('名字', 'NAME'))}</th><th>ID</th></tr></thead>
           <tbody id="roster">${people.sort((a, b) => (+b['届数'] || 0) - (+a['届数'] || 0)).map((p, i) => `<tr data-t="${E(p['届数'])}"><td class="n">#${E(p['届数'])}</td><td>${E(p['名字'])}</td><td class="mono" style="font-size:11px">LGM-${E(p['届数'])}-${pad(i + 1)}</td></tr>`).join('')}</tbody></table></div>
+        ${people.length > 10 ? `<div class="more"><button type="button" class="btn sm" id="roster-more">${E(L(`展开全部 ${people.length} 个名字 ▾`, `Show all ${people.length} names ▾`))}</button></div>` : ''}
         <div class="roster-foot"><span id="roster-n">${E(L(people.length + ' 个名字', people.length + ' RECORDS'))}</span><span>${E(L('小草颂名册', 'ARCHIVE AUTHORIZATION · LGM'))}</span></div></div>` : ''}
       ${recruit()}
     </div>`;
@@ -725,8 +726,8 @@
       if (!open) document.getElementById('tracks').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     document.getElementById('miles-more')?.addEventListener('click', (e) => { app.querySelectorAll('#miles .old').forEach((x) => x.classList.remove('hidden')); e.target.closest('.more').remove(); });
-    app.querySelectorAll('.mo-scroll').forEach((sc) => {
-      const box = sc.querySelector('.mo-scroll-in');
+    app.querySelectorAll('.mo-scroll, .nb-film').forEach((sc) => {
+      const box = sc.querySelector('.mo-scroll-in, .frames');
       sc.querySelectorAll('.mo-nav').forEach((b) => b.addEventListener('click', () => box.scrollBy({ left: (b.classList.contains('next') ? 1 : -1) * box.clientWidth * 0.8, behavior: 'smooth' })));
       let down = null, moved = false;
       box.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; down = { x: e.clientX, l: box.scrollLeft }; moved = false; });
@@ -767,8 +768,10 @@
       const v = (q ? q.value : '').trim().toLowerCase(); let n = 0;
       app.querySelectorAll('#roster tr').forEach((tr) => { const ok = (!tf || tr.dataset.t === tf) && (!v || tr.textContent.toLowerCase().includes(v)); tr.classList.toggle('hidden', !ok); n += ok; });
       const c = document.getElementById('roster-n'); if (c) c.textContent = `${n} RECORDS`;
+      if (v || tf) { app.querySelector('.roster-wrap')?.classList.remove('clamp'); document.getElementById('roster-more')?.closest('.more')?.remove(); }
     };
     if (q) q.addEventListener('input', filt);
+    document.getElementById('roster-more')?.addEventListener('click', (e) => { app.querySelector('.roster-wrap')?.classList.remove('clamp'); e.target.closest('.more').remove(); });
     app.querySelectorAll('.filters button[data-t]').forEach((b) => b.addEventListener('click', () => {
       app.querySelectorAll('.filters button[data-t]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       tf = b.dataset.t; filt();
