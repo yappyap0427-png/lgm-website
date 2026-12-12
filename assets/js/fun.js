@@ -223,7 +223,7 @@
   /* ---------- C1 卡片立体倾斜 ---------- */
   function tilt(app) {
     if (!FINE() || RM()) return;
-    app.querySelectorAll('.stub, .pass, .tier, .cp-song, .mo-pic').forEach((c) => {
+    app.querySelectorAll('a.stub, .cp-song, .mo-pic').forEach((c) => { // 只有能点的卡片会倾斜
       if (c.dataset.tilt) return; c.dataset.tilt = '1';
       c.addEventListener('pointermove', (e) => {
         if (c.classList.contains('is-playing') || e.pointerType !== 'mouse') { c.style.transform = ''; return; }

@@ -553,10 +553,8 @@ h3,.stub h3,.pass h3,.tier-b h3,.cp-gig h3{font-family:var(--hand);font-weight:7
 
 /* 3 小互动：滑过去稍微放大 / 歪一下 */
 .cp-stats .wrap>div,.cells>div,.stub,.ally,.pass,.tier,.cp-gig,.cp-tape,.frame,.cp-st-b,.mile,.idea,.box,.nb-sticky,.cp-photo,.cp-join-p figure,.crew-photo,.about-logo{transition:transform .18s ease,box-shadow .18s ease}
-.cp-stats .wrap>div:hover,.cells>div:hover{transform:scale(1.05) rotate(-1deg);box-shadow:var(--lift)}
-.cp-stats .wrap>div:hover b,.cells>div:hover b{display:inline-block;animation:nb-wob .5s ease}
-.stub:hover,.ally:hover,.tier:hover,.cp-tape:hover,.idea:hover,.box:hover{transform:translateY(-4px) rotate(-.5deg);box-shadow:var(--lift)!important}
-.pass:hover{transform:scale(1.04) rotate(1deg);box-shadow:var(--lift)!important;z-index:2}
+/* 会浮起来的一定能点；不能点的卡片滑过不动 */
+a.stub:hover,a.ally:hover,a.cp-tape:hover{transform:translateY(-4px) rotate(-.5deg);box-shadow:var(--lift)!important}
 .cp-gig:hover{transform:translateX(6px)}
 .frame:hover{transform:scale(1.05) rotate(0)!important;z-index:2}
 .cp-photo:hover{transform:rotate(-1deg) scale(1.02)}
@@ -627,7 +625,6 @@ h3,.stub h3,.pass h3,.tier-b h3,.cp-gig h3{font-family:var(--hand);font-weight:7
 .cp-st-b.orange{background:var(--mint)!important;transform:rotate(-2deg)}
 .cp-st-b::before{content:'';position:absolute;top:-10px;left:50%;width:64px;height:20px;margin-left:-32px;background:rgba(255,255,255,.75);transform:rotate(-4deg)}
 .cp-st-b b{font-size:64px}
-.cp-st-b:hover{transform:rotate(0) scale(1.08)!important;box-shadow:var(--lift)!important}
 @media (max-width:860px){.cp-st-b,.cp-st-b.lime,.cp-st-b.white,.cp-st-b.orange{width:110px;height:104px}.cp-st-b b{font-size:44px}}
 
 /* 10 / 12 英文版不要华文副标 */
@@ -654,7 +651,6 @@ h3,.stub h3,.pass h3,.tier-b h3,.cp-gig h3{font-family:var(--hand);font-weight:7
 .nav a:hover,.lang:hover,.join:hover{transform:rotate(-2deg) translateY(-2px)}
 .cells>div:hover{transform:none!important;box-shadow:none!important}
 .cells>div b{display:inline-block;transition:transform .2s ease}
-.cells>div:hover b{transform:scale(1.12) rotate(-3deg)}
 
 /* ===== 互动层：英文 Notebook 外观 ===== */
 .fx-card{rotate:-2.5deg}
