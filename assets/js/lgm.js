@@ -48,15 +48,42 @@
     (raw.settings || []).forEach((r) => { if (r.key) settings[r.key] = r.value; });
     return { ...raw, settings };
   }
-  let cache = null;
-  LGM.load = async function () {
-    if (cache) return cache;
-    let raw, source = 'sheet';
-    try { raw = await withTimeout(fromSheet(), CFG.timeoutMs); }
-    catch (e) { source = 'backup'; raw = await fromBackup(); }
-    cache = shape(raw); cache.source = source;
+  /* 快取：上次读到的资料存在浏览器里（localStorage），下次打开（或换页）马上画出来，
+     同时在背景重新读 Sheet；有变动就通知页面（LGM.onFresh）重画，并存起来给下一次用。
+     第一次来的访客没有快取：等 Sheet 最多 timeoutMs，来不及就先用 data.json 备份，Sheet 到了再更新。 */
+  const STORE = 'lgm-data-v1';
+  const readStore = () => { try { const x = JSON.parse(localStorage.getItem(STORE)); return x && x.raw ? x : null; } catch (e) { return null; } };
+  const writeStore = (raw, source) => { try { localStorage.setItem(STORE, JSON.stringify({ t: Date.now(), source, raw })); } catch (e) {} };
+  let cache = null, pending = null, shown = '';
+  const freshFns = [];
+  LGM.onFresh = (fn) => freshFns.push(fn);
+  function use(raw, source) {
+    cache = shape(raw); cache.source = source; shown = JSON.stringify(raw);
     document.documentElement.dataset.source = source;
     return cache;
+  }
+  function update(raw, source) {
+    if (source === 'sheet') writeStore(raw, source);
+    if (!cache || JSON.stringify(raw) === shown) return;
+    const d = use(raw, source);
+    freshFns.forEach((fn) => { try { fn(d); } catch (e) { console.error(e); } });
+  }
+  LGM.load = function () {
+    if (pending) return pending;
+    const sheet = fromSheet();
+    const stored = readStore();
+    if (stored) {
+      // 背景：Sheet 读到了就更新；Sheet 读不到（例如被挡）就用 data.json 备份更新
+      const latest = sheet.then((raw) => ['sheet', raw], () => fromBackup().then((raw) => ['backup', raw]));
+      latest.then(([src, raw]) => { if (src === 'sheet' || stored.source !== 'sheet' || Date.now() - stored.t > 864e5) update(raw, src); }).catch(() => {});
+      return (pending = Promise.resolve(use(stored.raw, 'cache')));
+    }
+    pending = withTimeout(sheet, CFG.timeoutMs).then((raw) => { writeStore(raw, 'sheet'); return use(raw, 'sheet'); }, async () => {
+      const r = use(await fromBackup(), 'backup');
+      sheet.then((raw) => update(raw, 'sheet')).catch(() => {});
+      return r;
+    });
+    return pending;
   };
 
   /* ---------- 2. 小工具 ---------- */

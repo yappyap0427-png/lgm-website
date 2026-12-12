@@ -1,15 +1,15 @@
 /* 小草颂 LGM — v3 预览（照 Google Stitch 的设计）
    资料一样来自 Google Sheet（LGM.load），版面在这里。每一页用 <body data-page="..."> 决定画什么。 */
 (async function () {
-  const d = await LGM.load();
-  const s = d.settings;
+  let d = await LGM.load();
+  let s = d.settings;
   const page = document.body.dataset.page;
   const L = (zh, en) => (LGM.lang === 'en' && en ? en : zh);
   const E = LGM.esc;
   const app = document.getElementById('app');
-  const cur = String(s.current_term || '');
+  let cur = String(s.current_term || '');
   const num = (v) => parseFloat(String(v).replace(/[^\d.]/g, '')) || 0;
-  const waNum = String(s.sponsor_whatsapp || '').replace(/\D/g, '');
+  let waNum = String(s.sponsor_whatsapp || '').replace(/\D/g, '');
   const wa = (msg) => (waNum ? `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}` : (s.sponsor_email ? `mailto:${s.sponsor_email}` : '#'));
   const pad = (x) => String(x).padStart(2, '0');
   let timers = [];
@@ -229,7 +229,7 @@
   };
 
   /* ---------- 歌曲 ---------- */
-  const songs = LGM.live(d.songs).filter((r) => r['歌名']);
+  let songs = LGM.live(d.songs).filter((r) => r['歌名']);
   const songStub = (r, i) => {
     const id = LGM.ytId(r['youtube']);
     const from = Math.max(0, parseInt(r['试听开始'], 10) || 60), len = Math.min(90, parseInt(r['试听秒数'], 10) || 30);
@@ -820,4 +820,13 @@
   }
   render();
   LGM.onLang(render);
+  // 背景读到较新的 Sheet 资料：访客还没开始捲动 / 点东西才重画，免得画面跳走
+  let touched = false;
+  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((ev) => addEventListener(ev, () => { touched = true; }, { once: true, passive: true }));
+  LGM.onFresh && LGM.onFresh((nd) => {
+    d = nd; s = d.settings; cur = String(s.current_term || '');
+    waNum = String(s.sponsor_whatsapp || '').replace(/\D/g, '');
+    songs = LGM.live(d.songs).filter((r) => r['歌名']);
+    if (!touched && scrollY < 80) render();
+  });
 })();
