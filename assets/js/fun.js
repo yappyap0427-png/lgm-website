@@ -156,7 +156,7 @@
     stub.parentElement.appendChild(panel);
     let st = null;
     const done = () => { panel.style.minHeight = stub.offsetHeight + 'px'; SFX.tear(); buzz([12, 30, 20]); stub.classList.add('fx-gone'); ticket.classList.add('fx-is-torn'); stub.style.translate = ''; stub.style.rotate = ''; };
-    stub.addEventListener('pointerdown', (e) => { if (e.target.closest('a,button')) return; st = { x: e.clientX, y: e.clientY }; stub.setPointerCapture(e.pointerId); stub.classList.add('fx-drag'); });
+    stub.addEventListener('pointerdown', (e) => { if (e.target.closest('a,button,.mo-seal')) return; /* 印章留给盖章 */ st = { x: e.clientX, y: e.clientY }; stub.setPointerCapture(e.pointerId); stub.classList.add('fx-drag'); });
     stub.addEventListener('pointermove', (e) => { if (!st) return; const dx = Math.max(0, e.clientX - st.x), dy = e.clientY - st.y; stub.style.translate = `${dx}px ${dy * 0.4}px`; stub.style.rotate = `${Math.min(18, dx / 8)}deg`; });
     const up = (e) => { if (!st) return; const dx = e.clientX - st.x; st = null; stub.classList.remove('fx-drag'); if (dx > 90) done(); else { stub.style.translate = ''; stub.style.rotate = ''; } };
     stub.addEventListener('pointerup', up); stub.addEventListener('pointercancel', up);
@@ -238,13 +238,24 @@
     });
   }
 
-  /* ---------- D2 页尾大字可点 ---------- */
+  /* ---------- D2 页尾：大字「小草颂」+ 口号整排都能点（印章除外，印章是盖章） ---------- */
+  // 每个字母一个 span（跳动用）；英文按单字包起来，才不会在单字中间断行
+  const letters = (el) => {
+    let i = 0;
+    el.innerHTML = el.textContent.split(/(\s+)/).map((w) => /^\s+$/.test(w) ? ' '
+      : `<span class="w">${[...w].map((ch) => `<span style="--i:${i++}">${ch}</span>`).join('')}</span>`).join('');
+  };
   function bigWord() {
-    const w = document.querySelector('.mo-ftr .cao'); if (!w || w.dataset.fx) return; w.dataset.fx = '1';
-    w.innerHTML = [...w.textContent].map((ch, i) => `<span style="--i:${i}">${ch}</span>`).join('');
-    w.removeAttribute('aria-hidden'); w.setAttribute('role', 'button'); w.tabIndex = 0; w.setAttribute('aria-label', 'LGM');
-    const go = () => { SFX.pop(); buzz(10); w.classList.remove('fx-jump'); void w.offsetWidth; w.classList.add('fx-jump'); };
-    w.addEventListener('click', go); w.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+    const row = document.querySelector('.mo-ftr-top'); if (!row || row.dataset.fx) return; row.dataset.fx = '1';
+    const w = row.querySelector('.cao'), sl = row.querySelector('.slogan');
+    if (w) letters(w); if (sl) letters(sl);
+    row.setAttribute('role', 'button'); row.tabIndex = 0; row.setAttribute('aria-label', 'No Music, No Life!');
+    const go = (e) => {
+      if (e && e.target.closest && e.target.closest('.mo-seal')) return;
+      SFX.pop(); buzz(10);
+      [w, sl].forEach((x) => { if (!x) return; x.classList.remove('fx-jump'); void x.offsetWidth; x.classList.add('fx-jump'); });
+    };
+    row.addEventListener('click', go); row.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(e); });
   }
 
   LGM.fun = function (app) {

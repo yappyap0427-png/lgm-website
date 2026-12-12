@@ -103,7 +103,7 @@
     const soc = [['Instagram', s.instagram], ['Facebook', s.facebook], ['YouTube', s.youtube], [L('小红书', 'Xiaohongshu'), s.xiaohongshu]].filter(([, u]) => u).map(([n, u]) => `<a href="${E(u)}" target="_blank" rel="noopener">${n}</a>`).join('');
     const mail = s.email ? `<p class="mono" style="font-size:12px">✉ <a href="mailto:${E(s.email)}">${E(s.email)}</a></p>` : '';
     document.getElementById('foot').innerHTML = `<footer class="ftr mo-ftr"><div class="wrap">
-        <div class="mo-ftr-top"><span class="cao" aria-hidden="true">小草颂</span><p class="q">${L('力量虽小，<br>也朝音乐梦生长。', 'Small as grass,<br>still growing toward the music.')}</p><span class="mo-seal" aria-hidden="true">小草<br>颂印</span></div>
+        <div class="mo-ftr-top"><span class="cao" aria-hidden="true">小草颂</span><div class="q"><p class="slogan" lang="en">No Music, No Life!</p><p class="motto">${L('力量虽小，也朝音乐梦生长。', 'Small as grass, still growing toward the music.')}</p></div><span class="mo-seal" aria-hidden="true">小草<br>颂印</span></div>
         <div class="ftr-main">
           <div><p>${E(LGM.setting(d, 'about') || '').slice(0, 160)}…</p>${mail}</div>
           <div><h4>${L('栏目', 'Explore')}</h4><nav>${NAV.map(([, h, zh, en]) => `<a href="${h}">${navTxt(zh, en)}</a>`).join('')}</nav></div>
