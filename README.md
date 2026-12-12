@@ -10,7 +10,7 @@
 | Sheet 每天的备份（每个分页一个 CSV，可下载用 Excel 打开） | [`data/sheet/`](data/sheet/) |
 
 > 编辑 Sheet 需要被加进共用名单（Sheet 右上角「共用」）；只有连结的人只能看、不能改。
-> 网站外观：中文版「墨韵」`assets/css/moyun.css`，英文版「Campus」`assets/css/campus.css`，共用底层 `assets/css/stitch.css`，版面程式 `assets/js/v3.js`。旧 Zine 版留在 `classic/`。
+> 网站外观：中文版「墨韵」`assets/css/moyun.css`，英文版「Campus」`assets/css/campus.css`，共用底层 `assets/css/stitch.css`，版面程式 `assets/js/v3.js`。旧 Zine 版已移除（要找可以翻 git 历史）。
 
 
 理大工程系分院原创音乐团体「小草颂 LitleGras Music Club」的官网。
@@ -70,27 +70,31 @@
 ## 给负责网站的人（技术交接）
 
 ```
-index.html          首页
-partners.html       赞助合作
-events.html         活动（依届分组、可按类型筛选）
-music.html          自创歌曲 + 历届音乐会录影
-about.html          关于、使命愿景、时间轴、本届筹委
+index.html / events.html / music.html / history.html / about.html / partners.html
 term.html?t=26      每届档案页（届数换掉就是另一届）
-assets/css/style.css          所有样式；颜色在最上面 :root 改
+                    每页只有空壳：<body data-page="..."> 决定画哪一页
+assets/css/stitch.css         共用底层样式
+assets/css/moyun.css          中文版「墨韵」外观
+assets/css/campus.css         英文版「Campus 笔记本」外观
 assets/js/config.js           Google Sheet ID（换 Sheet 时改这里）
-assets/js/lgm.js              核心：读资料、双语、页首页尾、数字滚动
+assets/js/lgm.js              核心：读资料 + 快取、双语、歌曲试听、小工具
 assets/js/strings.js          固定文字的中 / 英版本
-assets/js/home.js / partners.js / events.js / music.js / about.js / term.js   各页逻辑
-assets/docs/        赞助计划书等 PDF
+assets/js/v3.js               每一页的版面（P.index、P.events … 一页一个）
+assets/js/fun.js              互动：出场动画、和弦、印章、撕票根、灯箱
+assets/js/nameart.js          乐捐座位图、名字艺术字
+assets/docs/                  赞助计划书等 PDF
 data/data.json                Sheet 备份（自动产生，不要手改）
 data/sheet/*.csv              每个分页的 CSV 备份（自动产生，可下载用 Excel 打开）
 scripts/sync-sheet.mjs        把 Sheet 抓成 data.json
-.github/workflows/sync-sheet.yml  每天自动跑一次同步
+scripts/prerender.mjs         把每一页预先画好写进 HTML（给搜索引擎、第一次来的访客）
+scripts/bump-version.mjs      更新 HTML 里 css/js 的 ?v= 版本号
+.github/workflows/sync-sheet.yml    每天：同步 Sheet 备份 + 预先画好每一页
+.github/workflows/bump-version.yml  main 的 css/js 有变动时自动更新版本号
 ```
 
 **资料怎么来：** 网页打开时读 Google Sheet（第一次来的访客 3 秒内没回应就先用 `data/data.json` 备份画出来，Sheet 到了再自动更新）。
 读到的资料会存在访客的浏览器里：之后再打开或换页会马上显示，同时在背景重新读 Sheet，有变动就自动更新（访客还没开始捲动时直接重画，否则下次打开生效）。
-GitHub Actions 每天凌晨把 Sheet 同步成备份，所以就算 Google 挂了网站也不会空白。
+GitHub Actions 每天凌晨把 Sheet 同步成备份，并把每一页预先画好写进 HTML（`<!--pre-->` 和 `<!--/pre-->` 之间，自动产生，不要手改），所以就算 Google 挂了网站也不会空白，搜索引擎也看得到内容。
 想马上更新备份：GitHub → Actions → 「同步 Google Sheet 备份」→ Run workflow。
 
 **本机预览：** 在资料夹里跑 `python3 -m http.server`，打开 http://localhost:8000
@@ -120,5 +124,5 @@ GitHub Actions 每天凌晨把 Sheet 同步成备份，所以就算 Google 挂�
 赞助商 logo、`logo.png` 已经压缩过（PNG 256 色）。新上传的图片尽量控制在 200KB 以内、宽度 1600px 以内，手机访客载入会快很多。
 
 ### 改了 CSS / JS 之后
-HTML 里引用 css/js 的地方都带着 `?v=日期`。改完 CSS 或 JS，记得把所有 HTML 里的这个数字改大，
-不然访客的浏览器可能会继续用旧的档案（GitHub Pages 会让浏览器暂存约 10 分钟）。
+不用做什么。推到 `main` 后，GitHub Actions 会自动把所有 HTML 里的 `?v=版本号` 更新（版本号是档案内容算出来的），
+访客的浏览器就会拿到新档案。想在本机先更新：`node scripts/bump-version.mjs`。

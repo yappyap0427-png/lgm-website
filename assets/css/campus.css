@@ -342,7 +342,7 @@ h3,.stub h3,.pass h3,.tier-b h3{font-family:var(--display);font-weight:700;lette
    英文版 v3：H · Lyric Notebook（2026-12 选定）
    横线笔记本纸 + 红色页边线；蓝墨水 #1D3FBB / 萤光笔黄 #FFF35C / 红笔 #E5484D
    字体：Caveat（大标题、数字）、Kalam（手写小字）、Inter（内文）
-   旧的 Sticker Bomb 版本备份在 campus-sticker.css
+   旧的 Sticker Bomb 版本在 git 历史里（2026-12 已从资料夹移除）
    ===================================================================== */
 :root{
   --blue:#1D3FBB;--lime:#FFF35C;--orange:#E5484D;--pinky:#FFD6E0;--mint:#D6F5E3;--note:#FFF7B0;
@@ -707,3 +707,14 @@ h3,.stub h3,.pass h3,.tier-b h3,.cp-gig h3{font-family:var(--hand);font-weight:7
 .nb-chords{position:relative;z-index:5;user-select:none;-webkit-user-select:none}
 .fx-chord{position:relative;z-index:1;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-width:44px;min-height:40px}
 .cp-txt h1{position:relative;z-index:1}
+
+/* ===== 2026-12 手机优化 =====
+   正文改回一般字体（手写字只留给标题、小标），比较好读
+   手机上笔记本的红色边线移到最左边，不再穿过文字 */
+.cp-hand{font-family:var(--sans);font-size:18px;line-height:1.65}
+@media (max-width:720px){
+  body{background-image:linear-gradient(90deg,transparent 0 6px,rgba(229,72,77,.4) 6px 8px,transparent 8px),repeating-linear-gradient(transparent 0 33px,rgba(29,63,187,.10) 33px 34px)}
+  .cp-hand{font-size:16px}
+  .btn.sm,.mo-nav,.filters button{min-height:40px}
+  .tabbar a{min-height:52px}
+}

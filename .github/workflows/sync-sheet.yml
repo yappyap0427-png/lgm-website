@@ -17,11 +17,19 @@ jobs:
         with:
           node-version: 20
       - run: node scripts/sync-sheet.mjs
+      # 用刚同步的资料预先画好每一页（给搜索引擎和第一次来的访客）；失败也不影响备份
+      - name: 预先画好每一页
+        continue-on-error: true
+        run: |
+          npm i --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+          node scripts/prerender.mjs
       - name: 有变动才提交
         run: |
-          if [ -z "$(git status --porcelain data/)" ]; then echo "没有变动"; exit 0; fi
+          if [ -z "$(git status --porcelain -- data/ '*.html')" ]; then echo "没有变动"; exit 0; fi
           git config user.name "lgm-bot"
           git config user.email "lgm-bot@users.noreply.github.com"
-          git add data/
+          git add -- data/ '*.html'
           git commit -m "自动同步 Google Sheet 备份"
+          git pull --rebase
           git push

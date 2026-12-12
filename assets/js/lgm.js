@@ -1,5 +1,5 @@
 /* 小草颂 LGM 网站核心：读资料、双语、共用页首页尾。
-   各页面自己的逻辑在 home.js / partners.js。 */
+   版面在 v3.js，互动在 fun.js。 */
 (function () {
   const LGM = window.LGM = window.LGM || {};
   const CFG = window.LGM_CONFIG;
@@ -104,11 +104,6 @@
   LGM.imgTag = (path, alt, cls, eager) => path
     ? `<img class="${cls || ''}" src="${LGM.esc(LGM.img(path))}" alt="${LGM.esc(alt)}" loading="${eager ? 'eager' : 'lazy'}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph ${cls || ''}',textContent:'${LGM.esc(alt)}'}))">`
     : `<div class="ph ${cls || ''}">${LGM.esc(alt)}</div>`;
-  LGM.ytEmbed = function (url) {
-    const m = String(url || '').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
-    return m ? `https://www.youtube-nocookie.com/embed/${m[1]}` : '';
-  };
-  LGM.wa = (num) => num ? `https://wa.me/${String(num).replace(/\D/g, '')}` : '';
 
   /* ---------- 3. 双语 ---------- */
   LGM.lang = (() => { try { return localStorage.getItem('lgm-lang') || 'zh'; } catch (e) { return 'zh'; } })();
@@ -134,50 +129,6 @@
     LGM.applyStatic(); listeners.forEach((fn) => fn());
   };
 
-  /* ---------- 4. 共用页首、页尾 ---------- */
-  LGM.layout = function (active, d) {
-    const nav = [['events', 'events.html'], ['music', 'music.html'], ['history', 'history.html'], ['about', 'about.html']];
-    const s = (d && d.settings) || {};
-    document.getElementById('site-header').innerHTML = `
-      <div class="wrap">
-        <a class="brand" href="index.html"><img src="${window.LGM_BASE || ''}assets/img/logo.png" alt="小草颂 LGM logo"><span>小草颂</span></a>
-        <nav class="nav" aria-label="主选单">
-          ${nav.map(([k, href]) => `<a href="${href}" class="${active === k ? 'active' : ''}" data-i18n="nav.${k}"></a>`).join('')}
-          <a href="partners.html" class="${active === 'partners' ? 'active' : 'cta'}" data-i18n="nav.partners"></a>
-          <button class="lang" type="button" aria-label="切换语言 / Switch language">${LGM.lang === 'zh' ? 'EN' : '中'}</button>
-        </nav>
-      </div>`;
-    // 手机底部导览列（像 App 一样，720px 以下才出现）
-    const ICON = {
-      events: '<path d="M4 6h16v14H4zM4 10h16M9 3v5M15 3v5"/>',
-      music: '<circle cx="7" cy="17" r="3"/><circle cx="17" cy="15" r="3"/><path d="M10 17V6l10-2v11"/>',
-      history: '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>',
-      about: '<path d="M12 21c0-6 0-9 0-12M12 9c-3-4-7-3-8-1 3 0 6 1 8 1zM12 13c3-4 7-3 8-1-3 0-6 1-8 1z"/>',
-      partners: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>'
-    };
-    const tabs = [...nav, ['partners', 'partners.html']];
-    let tb = document.getElementById('tabbar');
-    if (!tb) { tb = document.createElement('nav'); tb.id = 'tabbar'; tb.className = 'tabbar'; tb.setAttribute('aria-label', 'Tab'); document.body.appendChild(tb); }
-    tb.innerHTML = tabs.map(([k, href]) => `<a href="${href}" class="${active === k ? 'on' : ''}${k === 'partners' ? ' hot' : ''}">
-        <svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg><span data-i18n="nav.${k}"></span></a>`).join('');
-    document.body.classList.add('has-tabbar');
-
-    document.getElementById('site-footer').innerHTML = `
-      <div class="wrap">
-        <span>小草颂 LGM · LGM！No Music, No Life!</span>
-        <nav>
-          ${s.facebook ? `<a href="${LGM.esc(s.facebook)}" target="_blank" rel="noopener">Facebook</a>` : ''}
-          ${s.instagram ? `<a href="${LGM.esc(s.instagram)}" target="_blank" rel="noopener">Instagram</a>` : ''}
-          ${s.youtube ? `<a href="${LGM.esc(s.youtube)}" target="_blank" rel="noopener">YouTube</a>` : ''}
-          ${s.xiaohongshu ? `<a href="${LGM.esc(s.xiaohongshu)}" target="_blank" rel="noopener">${LGM.lang === 'en' ? 'Xiaohongshu' : '小红书'}</a>` : ''}
-          ${s.email ? `<a href="mailto:${LGM.esc(s.email)}">${LGM.esc(s.email)}</a>` : ''}
-        </nav>
-      </div>`;
-    const btn = document.querySelector('.lang');
-    btn.addEventListener('click', () => { LGM.toggleLang(); btn.textContent = LGM.lang === 'zh' ? 'EN' : '中'; });
-    LGM.applyStatic();
-  };
-
   /* 跑马灯固定速度：内容越长跑越久，不会越多越快（px/s） */
   LGM.marquee = function (track, speed) {
     requestAnimationFrame(() => {
@@ -186,37 +137,11 @@
     });
   };
 
-  /* ---------- 5. 数字滚动 ---------- */
-  LGM.countUp = function (root) {
-    const els = (root || document).querySelectorAll('[data-count]');
-    const run = (el) => {
-      const end = parseFloat(el.dataset.count); if (isNaN(end)) return;
-      const dec = (String(el.dataset.count).split('.')[1] || '').length;
-      const t0 = performance.now(), dur = 1400, suf = el.dataset.suffix || '';
-      const step = (t) => {
-        const p = Math.min(1, (t - t0) / dur), v = end * (1 - Math.pow(1 - p, 3));
-        el.textContent = v.toLocaleString('en', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf;
-        if (p < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    };
-    if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { run(e.target); io.unobserve(e.target); } }), { threshold: .4 });
-    els.forEach((el) => io.observe(el));
-  };
-
-
   /* ---------- 6. 共用小元件 ---------- */
   // 档案、PDF 等：http 连结直接用，否则当作网站里的相对路径
   LGM.file = (p) => !p ? '' : /^https?:\/\//.test(p) ? p : (window.LGM_BASE || '') + p.replace(/^\/+/, '');
   LGM.split = (v) => String(v || '').split('|').map((x) => x.trim()).filter(Boolean);
   LGM.byOrder = (a, b) => (+a['顺序'] || 0) - (+b['顺序'] || 0);
-  // stats 分页：「显示在」栏写了 首页 / 赞助
-  LGM.stats = (d, where) => LGM.live(d.stats)
-    .filter((r) => r['数字'] !== '' && (!r['显示在'] || r['显示在'].includes(where))).sort(LGM.byOrder);
-  LGM.statHTML = (rows) => rows.map((r, i) => `
-    <div class="stat"><b class="${i % 2 ? 'blue' : ''}" data-count="${LGM.esc(r['数字'])}" data-suffix="${LGM.esc(r['后缀'])}">${LGM.esc(r['数字'])}${LGM.esc(r['后缀'])}</b>
-    <span>${LGM.esc(LGM.pick(r, '名称'))}</span></div>`).join('');
   LGM.TYPES = {
     '年度音乐会': ['Annual Concert', 'var(--blue)'], '造势活动': ['Hype-up Event', 'var(--pink)'], '迎新夜': ['Welcome Night', 'var(--blue)'],
     'Bonding Day': ['Bonding Day', 'var(--ink)'], '座谈会': ['Talk', 'var(--blue)'], 'Symposium': ['Symposium', 'var(--blue)'],
@@ -229,32 +154,6 @@
   // 活动排序：届数新的在前；同一届有日期的照日期新到旧，没日期的照 Sheet 顺序
   LGM.sortEvents = (rows) => rows.map((r, i) => [r, i]).sort(([a, i], [b, j]) =>
     (+b['届数'] || 0) - (+a['届数'] || 0) || String(b['日期'] || '').localeCompare(String(a['日期'] || '')) || i - j).map(([r]) => r);
-  LGM.eventCard = (r, opts) => {
-    const name = LGM.pick(r, '名称'), href = r['连结'], ext = /^https?:/.test(href || '');
-    const tag = href ? 'a' : 'div', attrs = href ? `href="${LGM.esc(href)}" ${ext ? 'target="_blank" rel="noopener"' : ''}` : '';
-    const desc = (opts && opts.desc) ? LGM.pick(r, '简介') : '';
-    const meta = [r['日期'], r['地点']].filter(Boolean).map(LGM.esc).join(' · ');
-    return `<${tag} class="card event" ${attrs}>
-      ${LGM.imgTag(r['封面'], name, 'cover')}
-      <div class="tag" style="color:${LGM.typeColor(r['类型'])}">${LGM.esc(LGM.typeLabel(r['类型']))}</div>
-      <h3>${LGM.esc(name)}</h3>
-      ${desc ? `<p class="ev-desc">${LGM.esc(desc)}</p>` : ''}
-      ${meta ? `<div class="muted" style="font-size:14px">${meta}</div>` : ''}
-      ${href ? `<div style="font-weight:900;margin-top:6px;color:var(--blue)">${LGM.t('ev.more')}</div>` : ''}
-    </${tag}>`;
-  };
-  LGM.yt = (url) => {
-    const src = LGM.ytEmbed(url);
-    return src ? `<div class="video"><iframe src="${src}" title="YouTube" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>` : '';
-  };
-  // 日期显示：2027-05-02 19:30 → 2027 年 5 月 2 日（日）19:30 / Sun, 2 May 2027, 7:30 PM
-  LGM.dateLong = (s) => {
-    const m = String(s || '').match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/); if (!m) return LGM.month(s);
-    const dt = new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0));
-    if (LGM.lang === 'en') return dt.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', ...(m[4] ? { hour: 'numeric', minute: '2-digit', hour12: true } : {}) });
-    return `${m[1]} 年 ${+m[2]} 月 ${+m[3]} 日（${'日一二三四五六'[dt.getDay()]}）${m[4] ? ` ${m[4]}:${m[5]}` : ''}`;
-  };
-
 
   // 倒数计时：回传 interval，换语言重画时先 clearInterval
   LGM.countdown = (box, when) => {
@@ -271,33 +170,8 @@
     tick(); return setInterval(tick, 1000);
   };
 
-
-  // 歌曲唱片封套卡：颜色轮流，得奖盖印章，词曲有填才显示
-  // 歌曲唱片封套卡：颜色轮流，得奖盖印章，词曲有填才显示
-  // 有 YouTube 的歌：按「试听」在封套里直接播一小段（Sheet：试听开始 = 从第几秒开始，试听秒数 = 播多久）
+  // 歌曲试听：有 YouTube 的歌按「试听」在封套里直接播一小段（Sheet：试听开始 = 从第几秒开始，试听秒数 = 播多久）
   LGM.ytId = (url) => (String(url || '').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || [])[1] || '';
-  LGM.songCard = (r, i) => {
-    const P = [['var(--blue)', '#fff'], ['#fff', 'var(--ink)'], ['var(--pink)', 'var(--ink)'], ['var(--ink)', 'var(--paper)']][i % 4];
-    const award = LGM.pick(r, '获奖');
-    const credits = [['mu.lyric', '作词'], ['mu.comp', '作曲'], ['mu.arr', '编曲']].filter(([, k]) => r[k]).map(([t, k]) => `${LGM.t(t)} ${LGM.esc(r[k])}`).join(' · ');
-    const sub = [LGM.lang === 'en' ? (r['英文名'] || r['拼音']) : r['拼音'], r['年份']].filter(Boolean).map(LGM.esc).join(' · ');
-    const id = LGM.ytId(r['youtube']);
-    const from = Math.max(0, parseInt(r['试听开始'], 10) || 60);
-    const len = Math.min(90, parseInt(r['试听秒数'], 10) || 30);
-    const side = 'AB'[i % 2];
-    return `<div class="sleeve cassette" style="--bg:${P[0]};--fg:${P[1]}">
-      <div class="cover">
-        <div class="cs-label"><span class="cs-side mono">${side}</span>
-          <div class="t brush${String(r['歌名']).length > 8 ? ' long' : ''}">${LGM.esc(r['歌名'])}</div><div class="s">${sub}</div></div>
-        <div class="cs-window" aria-hidden="true"><span class="reel"></span><span class="cs-tape"></span><span class="reel"></span></div>
-        <div class="cs-foot mono"><span>LGM-C60</span>${id ? `<button type="button" class="listen" data-id="${id}" data-from="${from}" data-len="${len}" aria-label="${LGM.t('mu.listen')}：${LGM.esc(r['歌名'])}">
-          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>${LGM.f('mu.listenSec', { n: len })}</button>` : `<span>${LGM.esc(r['年份'] || '')}</span>`}</div>
-      </div>
-      ${award ? `<div class="award">${LGM.esc(award)}</div>` : ''}
-      ${id ? `<a class="full" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${LGM.t('mu.full')}</a>` : ''}
-      ${credits ? `<div class="credits">${credits}</div>` : ''}
-    </div>`;
-  };
   // 同一时间只播一首：按下另一首，前一首自动停
   let playing = null;
   function stopClip() {
@@ -327,43 +201,4 @@
   });
   LGM.onLangStop = stopClip;
 
-  /* 音乐会门票：主体 + 撕线 + 存根（条码）。o = { kicker, title, sub, when(Date字符串), venue, price, status, n } */
-  LGM.ticket = (o) => {
-    const dt = o.when ? new Date(String(o.when).trim().replace(' ', 'T')) : null;
-    const ok = dt && !isNaN(dt);
-    const pad = (x) => String(x).padStart(2, '0');
-    const date = ok ? `${dt.getFullYear()}.${pad(dt.getMonth() + 1)}.${pad(dt.getDate())}` : '';
-    const wk = ok ? (LGM.lang === 'zh' ? '（' + '日一二三四五六'[dt.getDay()] + '）' : ' ' + ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][dt.getDay()]) : '';
-    const time = ok && (dt.getHours() || dt.getMinutes()) ? `${pad(dt.getHours())}:${pad(dt.getMinutes())}` : '';
-    const serial = `LGM-${o.n || '00'}-${ok ? pad(dt.getMonth() + 1) + pad(dt.getDate()) : 'TBA'}`;
-    // 条码：用编号算出固定的粗细，每次都一样
-    let h = 7, bars = '', x = 0;
-    for (let i = 0; i < 34; i++) {
-      h = (h * 31 + serial.charCodeAt(i % serial.length) + i) % 997;
-      const w = 1 + (h % 3), gap = 1 + ((h >> 2) % 2);
-      bars += `<rect x="${x}" y="0" width="${w}" height="54"/>`; x += w + gap;
-    }
-    const rows = [['tk.date', date + wk], ['tk.time', time], ['tk.venue', o.venue], ['tk.price', o.price]].filter(([, v]) => v);
-    return `<div class="ticket">
-      <div class="tk-body">
-        <div class="tk-top mono"><span>ADMIT ONE · ${LGM.esc(o.kicker || '')}</span>${o.status ? `<span class="tk-status">${LGM.esc(o.status)}</span>` : ''}</div>
-        <h1 class="tk-title"><span class="hl">《${LGM.esc(o.title)}》</span>${o.sub ? `<div class="display sub-en">${LGM.esc(o.sub)}</div>` : ''}</h1>
-        <dl class="tk-rows">${rows.map(([k, v]) => `<div><dt class="mono">${LGM.t(k)}</dt><dd>${LGM.esc(v)}</dd></div>`).join('')}</dl>
-        <div class="countdown" id="cd"></div>
-      </div>
-      <div class="tk-stub">
-        <div class="mono tk-no">No.</div><div class="tk-n">${LGM.esc(o.n || '')}</div>
-        <div class="mono tk-serial">${serial}</div>
-        <svg class="tk-bar" viewBox="0 0 ${x} 54" preserveAspectRatio="none" aria-hidden="true">${bars}</svg>
-      </div>
-    </div>`;
-  };
-
-  LGM.stamp = (text, center, fill) => `
-    <svg viewBox="0 0 200 200" role="img" aria-label="${LGM.esc(text)}">
-      <circle cx="100" cy="100" r="96" fill="${fill || '#FF4D8D'}" stroke="#111" stroke-width="4"/>
-      <defs><path id="ring" d="M100,100 m-70,0 a70,70 0 1,1 140,0 a70,70 0 1,1 -140,0"/></defs>
-      <text font-family="Space Mono, monospace" font-weight="700" font-size="17" fill="#111" ><textPath href="#ring" textLength="436" lengthAdjust="spacingAndGlyphs">${LGM.esc(text)}</textPath></text>
-      <text x="100" y="114" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="44" fill="#111">${LGM.esc(center)}</text>
-    </svg>`;
 })();

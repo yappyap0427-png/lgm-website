@@ -466,3 +466,24 @@ body.fx-stamping .mo-seal{outline:2px dashed var(--coral);outline-offset:4px}
 .fx-head.fx-in .fx-ul{background-size:100% .12em}
 /* 试听播放器：停止键放在影片下面，不压到筛选 */
 #tracks .trk.stub.is-playing .clip-stop{top:calc(100% + 12px)!important;bottom:auto!important;left:50%!important;translate:-50% 0}
+
+/* ===== 2026-12 手机优化 =====
+   首页：手机先看到标语和按钮，团照放后面；印章不再盖住照片说明
+   数据格：长的中文数字不断行；赞助页用阿拉伯数字当主数字
+   小字、小按钮放大一点，手机比较好读好按 */
+@media (max-width:900px){
+  .mh-r{order:0}
+  .mh-photo figcaption{left:auto;right:16px}
+}
+@media (max-width:600px){
+  .mh-l .setlist{display:none}
+  .mh-motto{white-space:nowrap;letter-spacing:.2em}
+  .mo-stats>div{padding:18px 14px 16px}
+  .mo-stats b{font-size:clamp(22px,5.6vw,34px);white-space:nowrap}
+}
+.mo-stats.ar b{font-family:var(--mono);letter-spacing:0}
+.mo-stats.ar small{font-family:var(--sans);font-size:13px}
+@media (max-width:720px){
+  .btn.sm,.mo-nav,.filters button{min-height:40px}
+  .tabbar a{min-height:52px}
+}
