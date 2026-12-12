@@ -266,4 +266,6 @@
       setTimeout(bigWord, 0);
     } catch (e) { console.warn('[LGM fun]', e); }
   };
+  // 画面比 fun.js 先好：现在补上
+  if (LGM.funWaiting) { const app = LGM.funWaiting; LGM.funWaiting = null; LGM.fun(app); }
 })();
