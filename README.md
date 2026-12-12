@@ -10,7 +10,7 @@
 | Sheet 每天的备份（每个分页一个 CSV，可下载用 Excel 打开） | [`data/sheet/`](data/sheet/) |
 
 > 编辑 Sheet 需要被加进共用名单（Sheet 右上角「共用」）；只有连结的人只能看、不能改。
-> 网站外观：中文版「墨韵」`assets/css/moyun.css`，英文版「Campus」`assets/css/campus.css`，共用底层 `assets/css/stitch.css`，版面程式 `assets/js/v3.js`。旧 Zine 版已移除（要找可以翻 git 历史）。
+> 网站外观：「墨韵」`assets/css/moyun.css`（中英文同一套外观，只换文字），共用底层 `assets/css/stitch.css`。版面程式：共用部分 `assets/js/site.js`，每一页在 `assets/js/pages/`。旧版（Zine、英文 Campus）已移除，要找可以翻 git 历史。
 
 
 理大工程系分院原创音乐团体「小草颂 LitleGras Music Club」的官网。
@@ -74,12 +74,12 @@ index.html / events.html / music.html / history.html / about.html / partners.htm
 term.html?t=26      每届档案页（届数换掉就是另一届）
                     每页只有空壳：<body data-page="..."> 决定画哪一页
 assets/css/stitch.css         共用底层样式
-assets/css/moyun.css          中文版「墨韵」外观
-assets/css/campus.css         英文版「Campus 笔记本」外观
+assets/css/moyun.css          「墨韵」外观（中英文共用；英文专用的调整写在 html[lang=en] 下）
 assets/js/config.js           Google Sheet ID（换 Sheet 时改这里）
 assets/js/lgm.js              核心：读资料 + 快取、双语、歌曲试听、小工具
 assets/js/strings.js          固定文字的中 / 英版本
-assets/js/v3.js               每一页的版面（P.index、P.events … 一页一个）
+assets/js/site.js             共用：页首页尾、票根、歌曲卡、赞助墙、互动、画面更新
+assets/js/pages/*.js          每一页的版面，一页一个档（index.js = 首页 …）；共用工具从 K 拿
 assets/js/fun.js              互动：出场动画、和弦、印章、撕票根、灯箱
 assets/js/nameart.js          乐捐座位图、名字艺术字
 assets/docs/                  赞助计划书等 PDF
@@ -123,10 +123,9 @@ GitHub Actions 每天凌晨把 Sheet 同步成备份，并把每一页预先画�
 ### 图片大小
 赞助商 logo、`logo.png` 已经压缩过（PNG 256 色）。新上传的图片尽量控制在 200KB 以内、宽度 1600px 以内，手机访客载入会快很多。
 
-### 统一版预览（preview/）
-`preview/` 是「中英文都用墨韵、只换文字」的统一版，网址：https://yappyap0427-png.github.io/lgm-website/preview/
-它和正式网站共用同一套 CSS / JS 和资料，只是页面里多了 `window.LGM_UNIFIED = true`（搜索引擎不会收录）。
-确认要正式换成统一版时：正式页面也加上统一版开关、删掉 `campus.css` 和 `v3.js` 里英文版专用的部分，再删掉 `preview/`。
+### 想改某一页的版面
+到 `assets/js/pages/` 找那一页的档（例如赞助页是 `partners.js`）。两页以上共用的东西（票根、歌曲卡、赞助商 logo 墙、招新块）在 `site.js`。
+文字都是 `L('中文', 'English')` 的写法：中文版显示第一个，英文版显示第二个。
 
 ### 改了 CSS / JS 之后
 不用做什么。推到 `main` 后，GitHub Actions 会自动把所有 HTML 里的 `?v=版本号` 更新（版本号是档案内容算出来的），
