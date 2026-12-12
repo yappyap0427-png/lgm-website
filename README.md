@@ -88,7 +88,8 @@ scripts/sync-sheet.mjs        把 Sheet 抓成 data.json
 .github/workflows/sync-sheet.yml  每天自动跑一次同步
 ```
 
-**资料怎么来：** 网页打开时直接读 Google Sheet（4 秒内没回应就改读 `data/data.json` 备份）。
+**资料怎么来：** 网页打开时读 Google Sheet（第一次来的访客 3 秒内没回应就先用 `data/data.json` 备份画出来，Sheet 到了再自动更新）。
+读到的资料会存在访客的浏览器里：之后再打开或换页会马上显示，同时在背景重新读 Sheet，有变动就自动更新（访客还没开始捲动时直接重画，否则下次打开生效）。
 GitHub Actions 每天凌晨把 Sheet 同步成备份，所以就算 Google 挂了网站也不会空白。
 想马上更新备份：GitHub → Actions → 「同步 Google Sheet 备份」→ Run workflow。
 
@@ -114,6 +115,9 @@ GitHub Actions 每天凌晨把 Sheet 同步成备份，所以就算 Google 挂�
 音乐页和首页的歌曲卡有「试听 30 秒」按钮，会在卡片里直接播放 YouTube 的一小段。
 在 `songs` 分页：`试听开始` 填从第几秒开始（空白 = 第 60 秒），`试听秒数` 填播多久（空白 = 30 秒，最多 90）。
 建议把开始秒数设在副歌，每首歌各自调整。
+
+### 图片大小
+赞助商 logo、`logo.png` 已经压缩过（PNG 256 色）。新上传的图片尽量控制在 200KB 以内、宽度 1600px 以内，手机访客载入会快很多。
 
 ### 改了 CSS / JS 之后
 HTML 里引用 css/js 的地方都带着 `?v=日期`。改完 CSS 或 JS，记得把所有 HTML 里的这个数字改大，
