@@ -178,6 +178,14 @@
 
   // 歌曲试听：有 YouTube 的歌按「试听」在封套里直接播一小段（Sheet：试听开始 = 从第几秒开始，试听秒数 = 播多久）
   LGM.ytId = (url) => (String(url || '').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || [])[1] || '';
+  // 试听要连到 YouTube：手指 / 滑鼠一靠近「试听」就先建立连线，按下去会快很多
+  let warmed = false;
+  const warm = (e) => {
+    if (warmed || !e.target.closest || !e.target.closest('.listen')) return; warmed = true;
+    ['https://www.youtube-nocookie.com', 'https://www.youtube.com', 'https://i.ytimg.com', 'https://www.google.com', 'https://static.doubleclick.net']
+      .forEach((h) => { const l = document.createElement('link'); l.rel = 'preconnect'; l.href = h; l.crossOrigin = ''; document.head.appendChild(l); });
+  };
+  ['pointerover', 'touchstart', 'focusin'].forEach((ev) => document.addEventListener(ev, warm, { passive: true }));
   // 同一时间只播一首：按下另一首，前一首自动停
   let playing = null;
   function stopClip() {
@@ -196,8 +204,12 @@
     card.classList.add('is-playing'); card.style.transform = '';
     cover.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.id}?start=${from}&end=${to}&autoplay=1&rel=0&modestbranding=1&playsinline=1"
         title="${LGM.esc(b.getAttribute('aria-label'))}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      <div class="clip-wait" style="background-image:url(https://i.ytimg.com/vi/${b.dataset.id}/hqdefault.jpg)"><span class="clip-spin" aria-hidden="true"></span><span>${LGM.lang === 'en' ? 'Loading…' : '载入中…'}</span></div>
       <div class="clip-bar" style="animation-duration:${to - from}s;animation-delay:1.5s"></div>
       <button type="button" class="clip-stop" aria-label="${LGM.t('mu.stop')}">■ ${LGM.t('mu.stop')}</button>`;
+    // YouTube 播放器载入好之前，先显示歌曲封面 + 载入中（不再一片黑）
+    const wait = cover.querySelector('.clip-wait');
+    cover.querySelector('iframe').addEventListener('load', () => setTimeout(() => wait && wait.classList.add('done'), 400));
     // 卡带走带：两个转轮 + 计数器
     const len = to - from, mmss = (t) => String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
     cover.insertAdjacentHTML('afterend', `<div class="deck mono" aria-hidden="true"><span class="reel spin"></span><span class="deck-t">00:00 / ${mmss(len)}</span><span class="reel spin"></span></div>`);

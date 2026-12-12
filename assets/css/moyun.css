@@ -263,7 +263,17 @@ h1,h2,h3{overflow-wrap:anywhere}
 .mo-ftr{margin-top:80px;padding-top:44px}
 .mo-ftr-top{display:flex;align-items:center;gap:30px;flex-wrap:wrap;border-bottom:1px solid rgba(239,230,210,.2);padding-bottom:26px}
 .mo-ftr .cao{font-family:var(--cao);font-size:clamp(84px,12vw,150px);line-height:1;color:var(--paper)}
-.mo-ftr .q{font-family:var(--brush);font-size:clamp(22px,2.6vw,30px);line-height:1.5;margin:0;color:#e9dcc0;flex:1}
+.mo-ftr .q{flex:1;min-width:0}
+/* 口号 No Music, No Life!：Kaushan Script 毛笔手写体，和狂草「小草颂」同一个调子 */
+.mo-ftr .slogan{font-family:'Kaushan Script',cursive;font-size:clamp(34px,4.6vw,58px);line-height:1.1;margin:0;color:var(--paper);letter-spacing:.01em}
+.mo-ftr .slogan .w:last-child span:last-child{color:var(--coral)}
+/* 手机：大字和印章一排，口号放下面一整行 */
+@media (max-width:720px){
+  .mo-ftr-top{gap:14px 18px}
+  .mo-ftr-top .mo-seal{position:static;order:2;margin-left:auto}
+  .mo-ftr .q{flex:1 1 100%;order:3}
+}
+.mo-ftr .motto{font-family:var(--brush);font-size:clamp(17px,1.8vw,21px);line-height:1.5;margin:8px 0 0;color:#cdbf9f}
 .mo-ftr .mo-seal{position:static;width:76px;height:76px;font-size:24px}
 .mo-ftr h4{font-family:var(--sans);font-size:15px;letter-spacing:.3em;color:#E6D3A3}
 .mo-ftr p a{color:#eee}
