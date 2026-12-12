@@ -487,3 +487,10 @@ body.fx-stamping .mo-seal{outline:2px dashed var(--coral);outline-offset:4px}
   .btn.sm,.mo-nav,.filters button{min-height:40px}
   .tabbar a{min-height:52px}
 }
+
+/* ===== 统一版：英文也用墨韵（preview/） =====
+   中文的「不换行、字距拉开」规则不适合英文，这里改回正常 */
+html[lang=en] .mh-h{white-space:normal;font-size:clamp(30px,4vw,54px);line-height:1.12}
+html[lang=en] .mo-kick,html[lang=en] .mo-head-t .mo-kick{letter-spacing:.08em}
+html[lang=en] .mo-head-t h1{letter-spacing:0}
+@media (max-width:600px){html[lang=en] .brand small{display:none}}
