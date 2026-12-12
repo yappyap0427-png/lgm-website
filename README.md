@@ -92,7 +92,7 @@ scripts/bump-version.mjs      更新 HTML 里 css/js 的 ?v= 版本号
 .github/workflows/bump-version.yml  main 的 css/js 有变动时自动更新版本号
 ```
 
-**资料怎么来：** 网页打开时读 Google Sheet（第一次来的访客 3 秒内没回应就先用 `data/data.json` 备份画出来，Sheet 到了再自动更新）。
+**资料怎么来：** 网页打开时同时读 `data/data.json` 备份和 Google Sheet，谁先到就先用谁画出来、接上互动（通常是备份），Sheet 到了再自动更新。不要改成「等 Sheet」：页面是预先画好的，等 Sheet 的那几秒会变成「看得到却点不动」。
 读到的资料会存在访客的浏览器里：之后再打开或换页会马上显示，同时在背景重新读 Sheet，有变动就自动更新（访客还没开始捲动时直接重画，否则下次打开生效）。
 GitHub Actions 每天凌晨把 Sheet 同步成备份，并把每一页预先画好写进 HTML（`<!--pre-->` 和 `<!--/pre-->` 之间，自动产生，不要手改），所以就算 Google 挂了网站也不会空白，搜索引擎也看得到内容。
 想马上更新备份：GitHub → Actions → 「同步 Google Sheet 备份」→ Run workflow。

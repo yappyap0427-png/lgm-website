@@ -29,9 +29,6 @@
       .filter((r) => r.some((v) => String(v).trim() !== ''))
       .map((r) => Object.fromEntries(keys.map((k, i) => [k, (r[i] ?? '').trim()])));
   }
-  function withTimeout(p, ms) {
-    return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
-  }
   async function fromSheet() {
     const url = (tab) => `https://docs.google.com/spreadsheets/d/${CFG.sheetId}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(tab)}`;
     const texts = await Promise.all(CFG.tabs.map((t) => fetch(url(t)).then((r) => { if (!r.ok) throw new Error(t); return r.text(); })));
@@ -40,7 +37,9 @@
     return data;
   }
   async function fromBackup() {
-    const r = await fetch((window.LGM_BASE || '') + 'data/data.json', { cache: 'no-cache' });
+    // HTML 里有 <link rel="preload"> 先开始下载这个档，这里会直接拿到
+    const r = await fetch((window.LGM_BASE || '') + 'data/data.json');
+    if (!r.ok) throw new Error('data.json ' + r.status);
     return r.json();
   }
   function shape(raw) {
@@ -50,7 +49,8 @@
   }
   /* 快取：上次读到的资料存在浏览器里（localStorage），下次打开（或换页）马上画出来，
      同时在背景重新读 Sheet；有变动就通知页面（LGM.onFresh）重画，并存起来给下一次用。
-     第一次来的访客没有快取：等 Sheet 最多 timeoutMs，来不及就先用 data.json 备份，Sheet 到了再更新。 */
+     第一次来的访客没有快取：不等 Sheet，data.json 备份（和 Sheet 同时开始读）先到就先用它画出来、接上互动，
+     Sheet 到了再在背景更新。以前会等 Sheet 最多 3 秒，这段时间页面看得到却点不动。 */
   const STORE = 'lgm-data-v1';
   const readStore = () => { try { const x = JSON.parse(localStorage.getItem(STORE)); return x && x.raw ? x : null; } catch (e) { return null; } };
   const writeStore = (raw, source) => { try { localStorage.setItem(STORE, JSON.stringify({ t: Date.now(), source, raw })); } catch (e) {} };
@@ -78,10 +78,16 @@
       latest.then(([src, raw]) => { if (src === 'sheet' || stored.source !== 'sheet' || Date.now() - stored.t > 864e5) update(raw, src); }).catch(() => {});
       return (pending = Promise.resolve(use(stored.raw, 'cache')));
     }
-    pending = withTimeout(sheet, CFG.timeoutMs).then((raw) => { writeStore(raw, 'sheet'); return use(raw, 'sheet'); }, async () => {
-      const r = use(await fromBackup(), 'backup');
-      sheet.then((raw) => update(raw, 'sheet')).catch(() => {});
-      return r;
+    // 备份和 Sheet 谁先到就先用谁；Sheet 比较晚到的话，到了再更新
+    pending = new Promise((resolve, reject) => {
+      let first = true, fails = 0;
+      const take = (src) => (raw) => {
+        if (first) { first = false; if (src === 'sheet') writeStore(raw, src); resolve(use(raw, src)); }
+        else if (src === 'sheet') update(raw, src);
+      };
+      const fail = (e) => { if (++fails === 2) reject(e); };
+      fromBackup().then(take('backup'), fail);
+      sheet.then(take('sheet'), fail);
     });
     return pending;
   };
