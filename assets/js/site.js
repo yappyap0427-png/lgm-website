@@ -251,7 +251,8 @@
 
   /* ---------- 互动：筛选、搜寻 ---------- */
   function wire() {
-    setTimeout(() => LGM.fun && LGM.fun(app), 0);
+    // 互动层 fun.js 排在后面载入：画面先好、fun.js 还没到的话先记下来，fun.js 一到就补上（以前会直接跳过，要重新载入才有互动）
+    setTimeout(() => { if (LGM.fun) LGM.fun(app); else LGM.funWaiting = app; }, 0);
     app.querySelectorAll('.ticker .run').forEach((r) => LGM.marquee(r, 45));
     document.getElementById('more-t')?.addEventListener('click', (e) => {
       const b = e.currentTarget, open = b.getAttribute('aria-expanded') !== 'true';
