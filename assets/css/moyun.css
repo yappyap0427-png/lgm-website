@@ -400,15 +400,9 @@ h1,h2,h3{overflow-wrap:anywhere}
 
 /* ===== 墨韵：用户互动（滑过轻微浮起 / 放大，墨色朱红点缀） ===== */
 .stub,.pass,.ally,.tier,.mile,.idea,.box,.mo-pic,.mo-row,.mo-stats>*,.mo-gig,.mo-score,.cells>div,.frame,.about-logo,.mo-photo,.mh-photo,.recruit,.stage-pass,.crew-photo,details.fq,.compare>summary{transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
-.stub:hover,.ally:hover,.tier:hover,.idea:hover,.box:hover,details.fq:hover{transform:translateY(-4px);box-shadow:0 14px 24px -14px rgba(26,23,20,.55)}
-.pass:hover{transform:translateY(-4px) rotate(-.6deg);box-shadow:0 14px 24px -14px rgba(26,23,20,.55);z-index:2}
+/* 规则：会浮起来的一定能点（连结、可展开的问答）；不能点的卡片滑过不动 */
+a.stub:hover,a.ally:hover,details.fq:hover{transform:translateY(-4px);box-shadow:0 14px 24px -14px rgba(26,23,20,.55)}
 .mo-pic:hover{transform:translateY(-6px) rotate(-1deg)}
-.mo-stats>*:hover,.cells>div:hover{transform:scale(1.05)}
-.mo-stats>*:hover b,.cells>div:hover b{color:var(--coral)}
-.mo-row:hover{background:rgba(195,39,27,.06);transform:translateX(4px)}
-.mile:hover{transform:translateX(6px)}
-.mo-photo:hover,.mh-photo:hover{transform:rotate(-.6deg) scale(1.015)}
-.about-logo:hover{transform:rotate(3deg) scale(1.04)}
 .frame:hover{transform:scale(1.04);z-index:2}
 .mo-gig:hover{box-shadow:0 18px 30px -16px rgba(26,23,20,.6)}
 .btn,.join,.lang,.nav a,.mo-nav,.ftr nav a,.ftr .soc a{transition:transform .15s ease,background .15s ease,color .15s ease}
@@ -417,14 +411,10 @@ h1,h2,h3{overflow-wrap:anywhere}
 .nav a:hover{transform:translateY(-1px)}
 .ftr nav a:hover{transform:translateX(4px);color:var(--coral)}
 .mo-nav:hover{transform:scale(1.12)}
-.tag{transition:transform .15s}.stub:hover .tag,.pass:hover .tag{transform:rotate(-2deg)}
+.tag{transition:transform .15s}a.stub:hover .tag{transform:rotate(-2deg)}
 .mo-seal{transition:transform .3s}.mo-seal:hover{transform:rotate(-12deg) scale(1.1)}
 .roster tbody tr{transition:background .12s}.roster tbody tr:hover{background:rgba(195,39,27,.06)}
 .ticker:hover .run{animation-play-state:paused}
-/* 修：数据格是拼在一起的，整格放大会盖到隔壁 → 只动数字 */
-.cells>div:hover{transform:none!important}
-.cells>div b{display:inline-block;transition:transform .2s ease,color .2s}
-.cells>div:hover b{transform:scale(1.12) rotate(-2deg);color:var(--coral)}
 
 /* ===== 互动层：墨韵外观 ===== */
 .fx-card{filter:blur(6px);translate:0 14px;scale:1}
@@ -494,3 +484,15 @@ html[lang=en] .mh-h{white-space:normal;font-size:clamp(30px,4vw,54px);line-heigh
 html[lang=en] .mo-kick,html[lang=en] .mo-head-t .mo-kick{letter-spacing:.08em}
 html[lang=en] .mo-head-t h1{letter-spacing:0}
 @media (max-width:600px){html[lang=en] .brand small{display:none}}
+/* 毛笔字体（马善政、刘建毛草）只有中文设计，英文字母很难看：
+   英文时字体顺序先放 Playfair Display 斜体（只有英文字母），中文字自动退回毛笔字 */
+html[lang=en]{--brush:'Playfair Display','Ma Shan Zheng','Noto Serif SC',serif;--cao:'Playfair Display','Liu Jian Mao Cao','Ma Shan Zheng',serif}
+html[lang=en] .fx-torn b,html[lang=en] .fx-stamp{font-family:var(--brush)}
+html[lang=en] .recruit h2{letter-spacing:0;line-height:1.1}
+
+/* 首页团照旁的印章原本点不到（外框设了不接收滑鼠），和其他页的印章一样改成可以点 */
+.mh-cao .mo-seal{pointer-events:auto}
+html[lang=en] .mo-seal:hover::after{content:'Tap to stamp'}
+/* 整张可以点的活动票根（有贴文连结） */
+a.stub{color:inherit;text-decoration:none;cursor:pointer}
+a.stub .more-link{color:var(--coral);font-weight:700}

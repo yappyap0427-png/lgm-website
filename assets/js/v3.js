@@ -229,14 +229,15 @@
   /* ---------- 活动票根卡 ---------- */
   const evCard = (r) => {
     const tg = LGM.typeLabel(r['类型']);
-    return `<div class="stub" data-type="${E(r['类型'])}">
+    const href = r['连结'], tag = href ? 'a' : 'div'; // 有贴文连结：整张票根都能点
+    return `<${tag} class="stub" data-type="${E(r['类型'])}"${href ? ` href="${E(href)}" target="_blank" rel="noopener"` : ''}>
       ${r['封面'] ? LGM.imgTag(r['封面'], LGM.pick(r, '名称'), 'cover') : ''}
       <div class="stub-top"><span class="tag y">${E(String(r['日期'] || 'TBA').replace(/-/g, '.'))}</span><span class="tag" style="background:${LGM.typeColor(r['类型'])};color:#fff;border-color:var(--ink)">${E(tg)}</span></div>
       <h3>${E(LGM.pick(r, '名称'))}</h3>
       ${LGM.lang === 'zh' && r['名称_en'] && r['名称_en'] !== r['名称_zh'] ? `<div class="en">${E(r['名称_en'])}</div>` : '<div class="en"></div>'}
       ${LGM.pick(r, '简介') ? `<p>${E(LGM.pick(r, '简介'))}</p>` : ''}
-      <div class="stub-foot"><span>${E(L('地点：', '@ '))}${E(r['地点'] || 'TBA')}</span>${r['连结'] ? `<a href="${E(r['连结'])}" target="_blank" rel="noopener">${E(L('贴文 →', 'POST →'))}</a>` : `<span>${E(LGM.termName(r['届数']))}</span>`}</div>
-    </div>`;
+      <div class="stub-foot"><span>${E(L('地点：', '@ '))}${E(r['地点'] || 'TBA')}</span>${href ? `<span class="more-link">${E(L('贴文 →', 'POST →'))}</span>` : `<span>${E(LGM.termName(r['届数']))}</span>`}</div>
+    </${tag}>`;
   };
 
   /* ---------- 歌曲 ---------- */
@@ -569,7 +570,7 @@
       ${t['团照'] || crew.length ? `<div class="sec"><div class="label">${E(L(`第 ${cur} 届执委会`, `${cur}TH COMMITTEE`))} // ${E(t['学年'] || '')} CREW PASSES</div>
         <div class="crew-top">${t['团照'] ? `<div class="crew-photo">${LGM.imgTag(t['团照'], 'Committee', '')}<span class="cap">${E(t['学年'] || '')} LITTLEGRAS COMMITTEE</span></div>` : '<div></div>'}
           <div class="crew-note"><span class="tag y" style="align-self:flex-start">${E(L('本届使命', 'CURRENT ASSIGNMENT'))}</span>
-            <blockquote>「${E(LGM.setting(d, 'concert_title') ? L(`以《${LGM.setting(d, 'concert_title')}》之名，延续二十七年草根之火。`, `Carrying the flame as 《${LGM.setting(d, 'concert_title')}》.`) : L('力量虽小，也朝音乐梦生长。', 'Small but growing.'))}」</blockquote>
+            <blockquote>${L('「', '“')}${E(LGM.setting(d, 'concert_title') ? L(`以《${LGM.setting(d, 'concert_title')}》之名，延续二十七年草根之火。`, `Carrying the flame as ${LGM.setting(d, 'concert_title')}.`) : L('力量虽小，也朝音乐梦生长。', 'Small but growing.'))}${L('」', '”')}</blockquote>
             <dl><div><span>${E(L('部门', 'CREW DIVISIONS'))}</span><span>${E(crewGroups(crew).some((g) => g.k) ? crewGroups(crew).map((g) => L(g.k, DEPT_EN[g.k] || g.k) + ' ' + g.rows.length).join(' · ') : roles.length)}</span></div><div><span>${E(L('演出地点', 'TOURING TARGET'))}</span><span>${E(LGM.setting(d, 'venue') || '')}</span></div><div><span>${E(L('演出日期', 'SHOW DATE'))}</span><span>${E(ymd(parseDT(s.concert_datetime)))}</span></div></dl></div></div>
         ${crewGroups(crew).map((g) => `${deptLabel(g.k, g.rows.length)}<div class="grid" style="margin-top:${g.k ? 10 : 20}px">${g.rows.map((r) => { const i = crew.indexOf(r); return `<div class="pass"><span class="no">${pad(i + 1)}</span>
           <span class="tag ${i === 0 ? 'r' : 'y'}">${E(LGM.pick(r, '职位'))}</span><h3>${E(nm(r['成员']).main)}</h3>${nm(r['成员']).sub ? `<div class="en">${E(nm(r['成员']).sub)}</div>` : ''}${barcode('PASS-' + cur + '-' + i)}
