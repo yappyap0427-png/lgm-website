@@ -447,11 +447,9 @@ h1.gig-t{font-size:clamp(24px,3.6vw,40px);letter-spacing:-.03em;line-height:1.1}
 /* 名册收纳：先显示 10 个 */
 .roster-wrap.clamp tbody tr:nth-child(n+11){display:none}
 .roster-wrap.clamp{max-height:none!important;overflow:visible!important}
-.nb-film{position:relative}
-.nb-film .mo-nav{display:none}
 .ticker .run{animation-duration:60s}
 
-/* ===== 互动层（fun.js）共用骨架；主题外观在 moyun.css / campus.css ===== */
+/* ===== 互动层（fun.js）共用骨架；外观在 moyun.css ===== */
 .fx-card{opacity:0;translate:0 26px;scale:.97;transition:opacity .55s ease var(--fxd,0s),translate .7s cubic-bezier(.2,1.35,.4,1) var(--fxd,0s),scale .7s cubic-bezier(.2,1.35,.4,1) var(--fxd,0s),rotate .7s cubic-bezier(.2,1.35,.4,1) var(--fxd,0s),filter .7s ease var(--fxd,0s),transform .18s ease,box-shadow .18s ease,background .18s ease!important}
 .fx-card.fx-in{opacity:1;translate:0 0;scale:1}
 html.fx-rm .fx-card{translate:none!important;scale:none!important;rotate:none!important;filter:none!important;transition:opacity .3s!important}
@@ -484,8 +482,8 @@ html.fx-rm .fx-card{translate:none!important;scale:none!important;rotate:none!im
 .fx-spark{position:absolute;z-index:250;pointer-events:none;font-size:20px;translate:-50% 0;animation:fx-rise 1.4s ease-out both}
 @keyframes fx-rise{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-110px) rotate(var(--dr)) scale(1.2)}}
 /* 页尾大字 */
-.cp-big,.mo-ftr .cao{cursor:pointer;user-select:none}
-.cp-big span,.mo-ftr .cao span{display:inline-block}
+.mo-ftr .cao{cursor:pointer;user-select:none}
+.mo-ftr .cao span{display:inline-block}
 .fx-jump span{animation:fx-jump .6s cubic-bezier(.3,1.6,.5,1) calc(var(--i) * 70ms) both}
 @keyframes fx-jump{0%{transform:translateY(0)}35%{transform:translateY(-28px) rotate(-8deg)}70%{transform:translateY(4px) rotate(3deg)}100%{transform:none}}
 /* 印章 */
@@ -511,6 +509,5 @@ body.fx-stamping,body.fx-stamping *{cursor:crosshair}
 @media (max-width:720px){
   .lang{min-height:40px;min-width:44px}
   .ftr nav a,.ftr .soc a{display:inline-flex;align-items:center;min-height:40px}
-  .stub-foot a,.term-h a,.mono a,.cp-acts a{display:inline-block;padding:10px 0;margin:-10px 0}
-  .cp-row a.yt{min-height:40px;display:inline-flex;align-items:center}
+  .stub-foot a,.term-h a,.mono a{display:inline-block;padding:10px 0;margin:-10px 0}
 }
