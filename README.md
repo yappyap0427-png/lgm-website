@@ -123,6 +123,11 @@ GitHub Actions 每天凌晨把 Sheet 同步成备份，并把每一页预先画�
 ### 图片大小
 赞助商 logo、`logo.png` 已经压缩过（PNG 256 色）。新上传的图片尽量控制在 200KB 以内、宽度 1600px 以内，手机访客载入会快很多。
 
+### 统一版预览（preview/）
+`preview/` 是「中英文都用墨韵、只换文字」的统一版，网址：https://yappyap0427-png.github.io/lgm-website/preview/
+它和正式网站共用同一套 CSS / JS 和资料，只是页面里多了 `window.LGM_UNIFIED = true`（搜索引擎不会收录）。
+确认要正式换成统一版时：正式页面也加上统一版开关、删掉 `campus.css` 和 `v3.js` 里英文版专用的部分，再删掉 `preview/`。
+
 ### 改了 CSS / JS 之后
 不用做什么。推到 `main` 后，GitHub Actions 会自动把所有 HTML 里的 `?v=版本号` 更新（版本号是档案内容算出来的），
 访客的浏览器就会拿到新档案。想在本机先更新：`node scripts/bump-version.mjs`。

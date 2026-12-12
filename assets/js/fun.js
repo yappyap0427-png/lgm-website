@@ -8,6 +8,7 @@
   'use strict';
   const LGM = window.LGM = window.LGM || {};
   const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ZH = () => LGM.lang !== 'en'; // 文字跟语言走（外观跟主题走）
   const FINE = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
   let io = null, booted = false;
 
@@ -149,7 +150,7 @@
   let stampMode = false;
   function stamps() {
     if (document.body.dataset.fxStamp) return; document.body.dataset.fxStamp = '1';
-    const hint = document.createElement('div'); hint.className = 'fx-stamp-hint'; hint.textContent = '盖印模式：在页面任意处点一下盖章 · 再点印章或按 Esc 结束';
+    const hint = document.createElement('div'); hint.className = 'fx-stamp-hint'; hint.textContent = ZH() ? '盖印模式：在页面任意处点一下盖章 · 再点印章或按 Esc 结束' : 'Stamp mode: tap anywhere to stamp · tap the seal or press Esc to stop';
     document.body.appendChild(hint);
     const set = (on) => { stampMode = on; document.body.classList.toggle('fx-stamping', on); };
     document.addEventListener('click', (e) => {
@@ -176,9 +177,9 @@
     stub.dataset.tear = '1'; stub.classList.add('fx-tearable');
     const ticket = stub.closest(mo ? '.mo-gig' : '.gig');
     const ics = ticket && ticket.querySelector('a[download$=".ics"]');
-    const tip = document.createElement('span'); tip.className = 'fx-tear-tip'; tip.textContent = mo ? '⇢ 拖动撕下' : 'drag to tear ⇢'; stub.appendChild(tip);
+    const tip = document.createElement('span'); tip.className = 'fx-tear-tip'; tip.textContent = ZH() ? '⇢ 拖动撕下' : 'drag to tear ⇢'; stub.appendChild(tip);
     const panel = document.createElement('div'); panel.className = 'fx-torn';
-    panel.innerHTML = mo ? `<b>到时见！</b><span>票根已撕下，记得来。</span>${ics ? `<a class="btn sm" href="${ics.getAttribute('href')}" download="${ics.getAttribute('download')}">加入行事历</a>` : ''}<button type="button" class="fx-reattach">↺ 贴回去</button>`
+    panel.innerHTML = ZH() ? `<b>到时见！</b><span>票根已撕下，记得来。</span>${ics ? `<a class="btn sm" href="${ics.getAttribute('href')}" download="${ics.getAttribute('download')}">加入行事历</a>` : ''}<button type="button" class="fx-reattach">↺ 贴回去</button>`
       : `<b>See you there!</b><span>Stub torn — don't forget to come.</span>${ics ? `<a class="btn sm" href="${ics.getAttribute('href')}" download="${ics.getAttribute('download')}">Add to calendar</a>` : ''}<button type="button" class="fx-reattach">↺ stick it back</button>`;
     stub.parentElement.appendChild(panel);
     let st = null;
@@ -188,7 +189,7 @@
     const up = (e) => { if (!st) return; const dx = e.clientX - st.x; st = null; stub.classList.remove('fx-drag'); if (dx > 90) done(); else { stub.style.translate = ''; stub.style.rotate = ''; } };
     stub.addEventListener('pointerup', up); stub.addEventListener('pointercancel', up);
     stub.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); done(); } });
-    stub.tabIndex = 0; stub.setAttribute('role', 'button'); stub.setAttribute('aria-label', mo ? '撕下票根' : 'Tear off the stub');
+    stub.tabIndex = 0; stub.setAttribute('role', 'button'); stub.setAttribute('aria-label', ZH() ? '撕下票根' : 'Tear off the stub');
     panel.querySelector('.fx-reattach').addEventListener('click', () => { stub.classList.remove('fx-gone'); ticket.classList.remove('fx-is-torn'); });
   }
 
@@ -214,7 +215,7 @@
       box.querySelector('.fx-lb-cap b').textContent = (cap ? cap.childNodes[0].textContent : img.alt).trim();
       box.querySelector('.fx-lb-cap span').textContent = date ? date.textContent : '';
       const go = box.querySelector('.fx-lb-go'), href = a.getAttribute('href');
-      go.hidden = !href; if (href) { go.href = href; go.textContent = /^https?:/.test(href) ? (isMo ? '看贴文 →' : 'View post →') : (isMo ? '看活动 →' : 'See events →'); go.target = /^https?:/.test(href) ? '_blank' : ''; }
+      go.hidden = !href; if (href) { go.href = href; go.textContent = /^https?:/.test(href) ? (ZH() ? '看贴文 →' : 'View post →') : (ZH() ? '看活动 →' : 'See events →'); go.target = /^https?:/.test(href) ? '_blank' : ''; }
       box.hidden = false; buzz(6); requestAnimationFrame(() => box.classList.add('open'));
     });
   }
